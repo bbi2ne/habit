@@ -410,6 +410,21 @@ svg text{font-family:var(--num)}
 <div class="cel" id="cel" role="dialog" aria-modal="true" aria-labelledby="celh"><canvas id="cf"></canvas><div class="cc" id="cc"></div></div>
 <style>
 /* 습관 만들기 시트 */
+.ob{position:fixed;inset:0;z-index:16;background:#000;display:none;overflow-y:auto}
+.ob.show{display:block;animation:shin .45s cubic-bezier(.2,.75,.2,1) both}
+.obin{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+.obk{font-size:14px;color:var(--acc);font-weight:700;animation:rise .5s .1s both}
+.obin h2{margin:8px 0 12px;font-size:clamp(28px,8vw,38px);line-height:1.15;letter-spacing:-.02em;animation:rise .5s .18s both}
+.obp{margin:0 0 26px;color:var(--mute);font-size:15px;line-height:1.65;animation:rise .5s .26s both}
+.obl{display:flex;align-items:center;gap:10px;background:var(--pan);height:62px;padding:0 14px;font-size:18px;font-weight:600;animation:rise .5s .34s both}
+.obl span{color:var(--mute);white-space:nowrap}
+.obl input{flex:1;min-width:0;height:100%;font-size:18px;font-weight:700;color:var(--acc)}
+.obl input::placeholder{color:var(--dim);font-weight:500}
+.obq{margin-top:10px;animation:rise .5s .42s both}
+.obpv{min-height:24px;margin:18px 0 0;font-size:16px;font-weight:600}
+.obgo{margin-top:22px;height:56px;background:var(--acc);color:var(--onacc);font-size:17px;font-weight:700;transition:opacity .2s}
+.obgo:disabled{opacity:.35}
+.obskip{margin-top:10px;height:44px;color:var(--mute);font-size:14px}
 .sheet{position:fixed;inset:0;z-index:15;background:#000;display:none;overflow-y:auto}
 .sheet.show{display:block;animation:shin .35s cubic-bezier(.2,.75,.2,1) both}
 @keyframes shin{from{transform:translateY(40px);opacity:0}}
@@ -465,6 +480,16 @@ svg text{font-family:var(--num)}
 .empty p{margin:0}
 .empty button{height:48px;padding:0 22px;background:var(--acc);color:var(--onacc);font-weight:700}
 </style>
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-labelledby="obh"><form class="obin" id="obf" autocomplete="off">
+ <small class="obk">시작하기 전에</small>
+ <h2 id="obh">어떤 사람이 되고 싶나요?</h2>
+ <p class="obp">‘운동해야지’보다 ‘나는 운동하는 사람이다’라고 생각할 때 습관이 더 오래가요. 매일 오늘 화면 맨 위에 보여 줄게요.</p>
+ <label class="obl"><span>나는</span><input id="obv" maxlength="28" placeholder="매일 몸을 단련하는"><span>사람이다</span></label>
+ <div class="qk obq"><button type="button">매일 몸을 단련하는</button><button type="button">꾸준히 공부하는</button><button type="button">일찍 일어나는</button><button type="button">책을 가까이하는</button><button type="button">건강하게 먹는</button><button type="button">약속을 지키는</button></div>
+ <p class="obpv" id="obpv"></p>
+ <button class="obgo">다음</button>
+ <button type="button" class="obskip" id="obskip">나중에 할게요</button>
+</form></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shh"><form class="sh" id="shf" autocomplete="off">
  <div class="shtop"><button type="button" id="shx">취소</button><h2 id="shh">새 습관</h2><button class="ok">저장</button></div>
  <label class="fl2"><span>이름</span><input class="big" id="shn" maxlength="24" placeholder="예: 독서 20분"></label>
@@ -557,7 +582,7 @@ function sfx(name,p){
 }
 let yr=new Date().getFullYear();
 const THEMES=[['주황','#ff5b1a'],['초록','#5fd068'],['파랑','#3d7bff'],['하늘','#4cc3ff'],['민트','#2ee6c5'],['노랑','#ffd21f'],['빨강','#ff3b3b'],['분홍','#ff5fa2'],['보라','#a974ff'],['흰색','#f1eee6']];
-let acc='#ff5b1a',idn='';try{idn=localStorage.getItem('trk1idn')||''}catch(e){}try{const a=localStorage.getItem('trk1acc');if(/^#[0-9a-f]{6}$/i.test(a||''))acc=a}catch(e){}
+let acc='#ff5b1a',idn='',obDone=false;try{idn=localStorage.getItem('trk1idn')||'';obDone=localStorage.getItem('trk1ob')==='1'}catch(e){}try{const a=localStorage.getItem('trk1acc');if(/^#[0-9a-f]{6}$/i.test(a||''))acc=a}catch(e){}
 function applyAcc(c){if(!/^#[0-9a-f]{6}$/i.test(c))return;acc=c.toLowerCase();const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);const L=(.2126*r+.7152*g+.0722*b)/255;const st=document.documentElement.style;st.setProperty('--acc',acc);st.setProperty('--onacc',L>.45?'#000':'#fff');
   {const R=r/255,G=g/255,B=b/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),l=(mx+mn)/2,dd=mx-mn;let h=0,sa=0;
    if(dd){sa=dd/(1-Math.abs(2*l-1));h=mx===R?((G-B)/dd)%6:mx===G?(B-R)/dd+2:(R-G)/dd+4;h*=60;if(h<0)h+=360}
@@ -565,7 +590,7 @@ function applyAcc(c){if(!/^#[0-9a-f]{6}$/i.test(c))return;acc=c.toLowerCase();co
    const cr=parseInt(cc.slice(1,3),16),cg=parseInt(cc.slice(3,5),16),cb=parseInt(cc.slice(5,7),16);
    st.setProperty('--comp',cc);st.setProperty('--oncomp',(.2126*cr+.7152*cg+.0722*cb)/255>.45?'#000':'#fff')}try{localStorage.setItem('trk1acc',acc)}catch(e){}}
 applyAcc(acc);
-function saveAcc(){try{localStorage.setItem('trk1idn',idn)}catch(e){}if(!db)return;clearTimeout(timers.s);timers.s=setTimeout(()=>db.doc(base+'/settings').set({acc,idn}).catch(()=>{}),400)}
+function saveAcc(){try{localStorage.setItem('trk1idn',idn);if(obDone)localStorage.setItem('trk1ob','1')}catch(e){}if(!db)return;clearTimeout(timers.s);timers.s=setTimeout(()=>db.doc(base+'/settings').set({acc,idn,ob:obDone}).catch(()=>{}),400)}
 const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 const getDay=k=>{const d=days[k]||{done:[],sleep:null,mood:null,memo:''};return d.x?d:{...d,x:[]}};
 const stOf=(k,h)=>{const d=getDay(k);return d.done.includes(h)?'on':d.x.includes(h)?'x':''};
@@ -672,6 +697,20 @@ function afterToggle(k,h,el,s1){
   ev.sort((a,b)=>['level','goal','day'].indexOf(a.type)-['level','goal','day'].indexOf(b.type));
   const st=stOf(k,h);if(ev.length)setTimeout(()=>celebrate(ev),280);else sfx(st==='on'?'check':st==='x'?'xmark':'uncheck');
 }
+
+/* 처음 시작: 되고 싶은 나 */
+let obShown=false;
+function maybeOnboard(){if(obShown||obDone||idn)return;obShown=true;setTimeout(()=>{if(obDone||idn)return;$('ob').classList.add('show');obUpd();setTimeout(()=>$('obv').focus(),400)},350)}
+function obUpd(){const v=$('obv').value.trim();$('obpv').textContent=v?`나는 ${v} 사람이다`:'';$('ob').querySelector('.obgo').disabled=!v;
+  $('ob').querySelectorAll('.obq button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===v))}
+$('obv').addEventListener('input',obUpd);
+$('ob').querySelector('.obq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');$('obv').value=b.textContent;obUpd();repop(b)});
+$('obskip').addEventListener('click',()=>{sfx('tap');obDone=true;saveAcc();$('ob').classList.remove('show')});
+$('obf').addEventListener('submit',e=>{e.preventDefault();const v=$('obv').value.trim().replace(/^나는\s*/,'').replace(/\s*사람이다\.?$/,'');if(!v)return;
+  idn=`나는 ${v} 사람이다`.slice(0,40);obDone=true;saveAcc();$('ob').classList.remove('show');sfx('theme');
+  if(tab==='today')render(true);
+  if(!habits.length)setTimeout(()=>{toast('좋아요. 이제 그 사람이 매일 할 일을 하나 만들어 볼까요?',3000);openSheet(null)},450);
+  else toast('오늘 화면 맨 위에 보여 줄게요',2200)});
 
 /* 습관 만들기·편집 시트 */
 let shId=null;
@@ -1028,7 +1067,7 @@ sync.textContent='이 기기에만 저장';
 (async()=>{
   try{
     const u=await claude.use('user'),d=await claude.use('db');
-    if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();return}
+    if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();maybeOnboard();return}
     const id=await u.id();if(!id)return;
     db=d;base=window.FB_MODE?'ht/'+id+'/d':'data/users/'+id;
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
@@ -1038,11 +1077,11 @@ sync.textContent='이 기기에만 저장';
       snap.docs.forEach(s=>{
         const sid=s.id,v=s.data();if(!v)return;
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);return o});habitsKnown=true}}
-        else if(sid==='settings'){if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
+        else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;cache();
-      if(fresh)fixStarts(true);
+      if(fresh){fixStarts(true);maybeOnboard()}
       const sig=JSON.stringify([habits,days]);const same=sig===render.sig;render.sig=sig;
       sync.textContent=fresh?'계정에 저장됨':'동기화 중';
       const a=document.activeElement;

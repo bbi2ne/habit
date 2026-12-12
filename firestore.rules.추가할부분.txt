@@ -1,0 +1,6 @@
+// 기존 firestore.rules 의 match /databases/{database}/documents { ... } 안에
+// 아래 3줄을 그대로 추가하세요. (기존 규칙은 지우지 마세요)
+
+    match /ht/{uid}/{rest=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }

@@ -292,8 +292,9 @@ svg text{font-family:var(--num)}
 .h.au .hsub{color:var(--acc);text-decoration:none}
 .h.au .hnm::after{transform:scaleX(1)}
 .col .t2 button.au span::before{content:"운동로그 ";font-size:10px;color:var(--acc)}
-.h .stk{font-style:normal;font-size:12px;color:var(--acc);white-space:nowrap}
-.h.on .stk{color:var(--mute)}
+.h .stk{font-style:normal;display:inline-block;color:var(--acc);font-weight:700;white-space:nowrap}
+.h .stk b{font-family:var(--num);font-size:13px;font-weight:800;letter-spacing:-.02em}
+.h .stk.pop{animation:pop .45s cubic-bezier(.3,.7,.3,1.4)}
 .h .hnm::after{content:"";position:absolute;left:0;top:52%;height:2px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.75,.2,1)}
 .h.on .hnm::after{transform:scaleX(1)}
 .t2 span::after{content:"";position:absolute;left:0;top:52%;height:2px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.75,.2,1)}
@@ -787,7 +788,7 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${idn?`<p class="idn">${esc(idn)}</p>`:''}
-  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),mY=st!=='on'&&missedY(h,cur),sk=streak(h,cur),au=isAuto(cur,h.id),sub=au?`운동로그 · ${WK[cur].ex.slice(0,2).join(', ')}${WK[cur].ex.length>2?' 외 '+(WK[cur].ex.length-2):''} · ${WK[cur].n}세트`:mY?(h.mini?`어제 놓침 · ${h.mini}만이라도`:'어제 놓침 · 조금이라도'):(h.plan||'');return `<button class="h${st?' '+st:''}${mY?' mis':''}${au?' au':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${sub?`<small class="hsub">${esc(sub)}</small>`:''}</span>${sk>=2?`<em class="stk n">${sk}일</em>`:''}<i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 시작한 습관이 없어요.':'아직 습관이 없어요.'}</p><button data-act="new">새 습관 만들기</button></div>`}</div>
+  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),mY=st!=='on'&&missedY(h,cur),sk=streak(h,cur),au=isAuto(cur,h.id),sub=au?`운동로그 · ${WK[cur].ex.slice(0,2).join(', ')}${WK[cur].ex.length>2?' 외 '+(WK[cur].ex.length-2):''} · ${WK[cur].n}세트`:mY?(h.mini?`어제 놓침 · ${h.mini}만이라도`:'어제 놓침 · 조금이라도'):(h.plan||'');return `<button class="h${st?' '+st:''}${mY?' mis':''}${au?' au':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${sub||sk>=1?`<small class="hsub">${sk>=1?`<em class="stk"><b>${sk}</b>일째</em>`:''}${sk>=1&&sub?' · ':''}${esc(sub)}</small>`:''}</span><i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 시작한 습관이 없어요.':'아직 습관이 없어요.'}</p><button data-act="new">새 습관 만들기</button></div>`}</div>
   <div class="row"><span>수면</span><div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span>${d.sleep==null?'':'<small>시간</small>'}</div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div></div>
   <div class="row"><span>기분</span><div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div></div>
   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
@@ -1015,6 +1016,9 @@ function doAct(a,b0,mode){
   if(a==='tog'){const b=fb();
     const old=nAct(cur)?Math.round(doneN(cur)/nAct(cur)*100):0,s1=snapState(cur,b.dataset.h);
     toggle(cur,b.dataset.h,mode);setSt(b,stOf(cur,b.dataset.h));repop(b);
+    {const hb=habits.find(x=>x.id===b.dataset.h),sk=hb?streak(hb,cur):0;let e=b.querySelector('.stk');const old=e?+e.querySelector('b').textContent:0;
+     if(sk>=1){if(!e){let hs=b.querySelector('.hsub');if(!hs){hs=document.createElement('small');hs.className='hsub';b.querySelector('span').appendChild(hs)}const had=hs.textContent.trim();e=document.createElement('em');e.className='stk';hs.prepend(e);if(had)e.insertAdjacentText('afterend',' · ')}e.innerHTML=`<b>${sk}</b>일째`;if(sk>old)repop(e)}
+     else if(e){const hs=e.parentElement;e.remove();hs.textContent=hs.textContent.replace(/^ · /,'');if(!hs.textContent.trim())hs.remove()}}
     const n=doneN(cur),p=nAct(cur)?Math.round(n/nAct(cur)*100):0;
     $('tbar').style.width=p+'%';$('tcnt').textContent=n;countUp($('tpct'),old,p,'%');
     afterToggle(cur,b.dataset.h,b,s1);

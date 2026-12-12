@@ -289,6 +289,9 @@ svg text{font-family:var(--num)}
 .h .hnm{position:relative;font-weight:500;align-self:flex-start}
 .h .hsub{font-size:11px;line-height:1.3;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-decoration:none}
 .h.mis .hsub{color:var(--comp)}
+.h.au .hsub{color:var(--acc);text-decoration:none}
+.h.au .hnm::after{transform:scaleX(1)}
+.col .t2 button.au span::before{content:"운동로그 ";font-size:10px;color:var(--acc)}
 .h .stk{font-style:normal;font-size:12px;color:var(--acc);white-space:nowrap}
 .h.on .stk{color:var(--mute)}
 .h .hnm::after{content:"";position:absolute;left:0;top:52%;height:2px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.75,.2,1)}
@@ -446,6 +449,8 @@ svg text{font-family:var(--num)}
 .dt2{display:flex;align-items:center;gap:10px;background:var(--pan);height:52px;padding:0 14px}
 .dt2 input{flex:1;height:100%;font-size:16px;color-scheme:dark}
 .dt2 span{color:var(--mute);font-size:14px}
+.wlrow{display:none}
+.fbm .wlrow{display:block}
 .shnote{font-size:13px;color:var(--mute);background:var(--pan);padding:12px 14px;line-height:1.6;margin:0}
 .shnote b{color:var(--ink)}
 .idin{width:100%;height:54px;background:var(--pan);padding:0 14px;font-size:16px}
@@ -494,6 +499,7 @@ svg text{font-family:var(--num)}
  <div class="shtop"><button type="button" id="shx">취소</button><h2 id="shh">새 습관</h2><button class="ok">저장</button></div>
  <label class="fl2"><span>이름</span><input class="big" id="shn" maxlength="24" placeholder="예: 독서 20분"></label>
  <label class="fl2"><span>언제, 어디서 할까요? <em class="why">미리 정해 두면 실천할 확률이 크게 올라가요</em></span><input class="mid" id="shp" maxlength="40" placeholder="예: 저녁 먹고 바로, 내 방에서"></label>
+ <div class="fl2 wlrow" id="wlrow"><span>운동로그와 연결 <em class="why">운동로그에서 세트를 하나라도 끝내면 자동 체크</em></span><button type="button" class="tg" id="shwl" aria-pressed="false"><span>운동로그 기록으로 자동 체크</span><i><b></b></i><em>끔</em></button></div>
  <label class="fl2"><span>최소 버전 <em class="why">힘든 날엔 이것만 해도 체크해요</em></span><input class="mid" id="shm" maxlength="30" placeholder="예: 책 한 쪽, 푸쉬업 1개"></label>
  <div class="fl2"><span>시작 날짜</span><div class="qk" id="shdq"><button type="button" data-d="t">오늘</button><button type="button" data-d="y">어제</button><button type="button" data-d="n">내일</button><button type="button" data-d="w">다음 주 월요일</button><button type="button" data-d="m">이번 달 1일</button></div>
   <div class="dt2"><input type="date" id="shd" aria-label="시작 날짜"><span id="shdl"></span></div></div>
@@ -592,7 +598,12 @@ function applyAcc(c){if(!/^#[0-9a-f]{6}$/i.test(c))return;acc=c.toLowerCase();co
 applyAcc(acc);
 function saveAcc(){try{localStorage.setItem('trk1idn',idn);if(obDone)localStorage.setItem('trk1ob','1')}catch(e){}if(!db)return;clearTimeout(timers.s);timers.s=setTimeout(()=>db.doc(base+'/settings').set({acc,idn,ob:obDone}).catch(()=>{}),400)}
 const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
-const getDay=k=>{const d=days[k]||{done:[],sleep:null,mood:null,memo:''};return d.x?d:{...d,x:[]}};
+/* 운동로그 연동: 그날 운동로그에서 세트를 1개 이상 완료하면 연결된 습관이 자동 체크 (저장은 안 하고 계산만) */
+let WK={};
+const BW=["푸쉬업", "푸쉬업 변형", "다이아몬드 푸쉬업", "디클라인 푸쉬업", "아처 푸쉬업", "딥스", "딥스 네거티브", "풀업", "친업", "네거티브 풀업", "인버티드 로우", "스캐풀라 풀업", "슈퍼맨 홀드", "파이크 푸쉬업", "발 올린 파이크 푸쉬업", "벽 핸드스탠드 홀드", "벽 네거티브", "파트 푸쉬업", "벽 풀 레인지 푸쉬업", "프리스탠딩 핸드스탠드 푸쉬업", "핸드스탠드 푸쉬업 (현재 단계)", "견갑 푸쉬업", "프로그 스탠드", "플란체 린", "턱 플란체", "어드밴스드 턱 플란체", "스트래들 플란체", "풀 플란체", "스쿼트", "런지", "불가리안 스플릿 스쿼트", "피스톨 스쿼트", "글루트 브릿지", "카프 레이즈", "노르딕 컬", "플랭크", "할로우 홀드", "행잉 니 레이즈", "행잉 레그 레이즈", "크런치", "서포트 홀드", "턱 엘싯", "한 다리 엘싯", "풀 엘싯", "인버티드 컬", "바디웨이트 트라이셉스 익스텐션", "손목 돌리기", "하이 풀업", "머슬업 네거티브", "머슬업", "인클라인 푸쉬업", "원암 푸쉬업 (인클라인)", "원암 푸쉬업 네거티브", "원암 푸쉬업", "프리스탠딩 핸드스탠드 홀드", "러닝", "걷기", "벽 푸쉬업", "무릎 푸쉬업", "와이드 푸쉬업", "타이프라이터 푸쉬업", "슈도 플란체 푸쉬업", "턱 플란체 푸쉬업", "하프 레이 플란체", "플란체 푸쉬업", "파이크 홀드", "월 워크", "벽 핸드스탠드 숄더 탭", "벽에서 발 떼기", "킥업 연습", "프리스탠딩 5초", "핸드스탠드 워크", "스트래들 프레스", "벤치 딥스", "코리안 딥스", "러시안 딥스", "임파서블 딥스", "데드버그", "사이드 플랭크", "할로우 락", "레그 레이즈", "윈드실드 와이퍼", "토스 투 바", "바닥 서포트 홀드", "브이싯", "드래곤 플래그 네거티브", "드래곤 플래그", "의자 스쿼트", "월 싯", "스텝업", "점프 스쿼트", "싱글 레그 브릿지", "쉬림프 스쿼트", "피스톨 스쿼트 네거티브", "박스 피스톨", "노르딕 컬 네거티브", "높은 인버티드 로우", "인버티드 로우 (무릎)", "발 올린 인버티드 로우", "아처 로우", "원암 로우", "턱 레버 래프트", "턱 프론트 레버", "어드밴스드 턱 프론트 레버", "턱 프론트 레버 로우", "원 레그 프론트 레버", "스트래들 프론트 레버", "풀 프론트 레버", "스킨 더 캣", "턱 백 레버", "어드밴스드 턱 백 레버", "풀 백 레버", "데드 행", "액티브 행", "점프 풀업", "플렉스 행", "와이드 풀업", "엘싯 풀업", "아처 풀업", "타이프라이터 풀업", "원암 풀업 네거티브", "원암 풀업", "프론 Y 레이즈", "밴드 풀 어파트", "밴드 서라터스 펀치", "밴드 페이스 풀", "월 슬라이드", "버드독", "스캐풀라 푸쉬업", "무릎 플랭크", "무릎 사이드 플랭크", "하프 스쿼트", "스탠딩 니 업", "점핑잭", "테이블 로우", "리버스 크런치", "마운틴 클라이머", "네거티브 푸쉬업", "굿모닝", "크로우 포즈", "등 벽 핸드스탠드", "원암 플랭크", "시티드 레그 리프트", "스트래들 엘싯", "킵 스윙", "폴스 그립 행", "스트레이트 바 딥스", "점프 머슬업"];
+const autoIds=k=>WK[k]?habits.filter(h=>h.wl&&k>=hStart(h)).map(h=>h.id):[];
+const getDay=k=>{let d=days[k]||{done:[],sleep:null,mood:null,memo:''};if(!d.x)d={...d,x:[]};const au=autoIds(k).filter(id=>!d.done.includes(id));return au.length?{...d,done:[...d.done,...au],x:d.x.filter(i=>!au.includes(i)),auto:au}:d};
+const isAuto=(k,h)=>{const a=getDay(k).auto;return!!(a&&a.includes(h))};
 const stOf=(k,h)=>{const d=getDay(k);return d.done.includes(h)?'on':d.x.includes(h)?'x':''};
 /* 습관마다 시작 날짜: 그 전 날은 통계에서 빠짐 */
 let frC;const firstRecK=()=>{if(frC!==undefined)return frC;let m=null;for(const k in days){const d=days[k];if(d&&d.done&&d.done.length&&(!m||k<m))m=k}return frC=m};
@@ -608,6 +619,7 @@ const fmtD=k=>{const d=parse(k);return `${d.getFullYear()!==new Date().getFullYe
 
 const lastLocal={};
 function putDay(k,d){
+  if(d.auto){d={...d,done:d.done.filter(i=>!d.auto.includes(i))};delete d.auto}
   d={...d,t:Date.now()};days[k]=d;lastLocal[k]=Date.now();frC=undefined;cache();
   if(!db)return;
   clearTimeout(timers[k]);pending.add(k);sync.textContent='저장 중';
@@ -639,8 +651,8 @@ const missedY=(h,k)=>{const y=parse(k);y.setDate(y.getDate()-1);const yk=key(y);
 /* 가끔 오는 보너스 (가변 보상): 같은 날·같은 습관이면 항상 같은 결과 */
 const lucky=(k,h)=>{let x=7;for(const ch of k+h)x=(x*31+ch.charCodeAt(0))|0;return Math.abs(x)%7===0};
 /* 경험치: 체크 10 · 하루 전부 50 · 수면 기록 5 · 기분 기록 5 */
-const dayXP=k=>{const d=days[k];if(!d)return 0;const n=doneN(k),a=nAct(k),lk=actH(k).filter(h=>d.done.includes(h.id)&&lucky(k,h.id)).length;return n*10+lk*15+(a&&n===a?50:0)+(d.sleep!=null?5:0)+(d.mood!=null?5:0)};
-const totalXP=()=>Object.keys(days).reduce((a,k)=>a+dayXP(k),0);
+const dayXP=k=>{if(!days[k]&&!WK[k])return 0;const d=getDay(k);const n=doneN(k),a=nAct(k),lk=actH(k).filter(h=>d.done.includes(h.id)&&lucky(k,h.id)).length;return n*10+lk*15+(a&&n===a?50:0)+(d.sleep!=null?5:0)+(d.mood!=null?5:0)};
+const totalXP=()=>[...new Set([...Object.keys(days),...Object.keys(WK)])].reduce((a,k)=>a+dayXP(k),0);
 function lvOf(t){let l=1,need=100;while(t>=need){t-=need;l++;need=100+(l-1)*50}return{l,cur:t,need}}
 let shownXP=null;
 function updXP(){
@@ -727,10 +739,11 @@ function shSync(){
 }
 function openSheet(h){
   shId=h?h.id:null;$('shh').textContent=h?'습관 편집':'새 습관';
-  shn.value=h?h.name:'';$('shp').value=h&&h.plan||'';$('shm').value=h&&h.mini||'';shd.value=h?hStart(h):todayK();shg.value=h&&h.goal?h.goal:'';
+  shn.value=h?h.name:'';$('shp').value=h&&h.plan||'';$('shm').value=h&&h.mini||'';{const t=$('shwl'),on=!!(h&&h.wl);t.setAttribute('aria-pressed',on);t.querySelector('em').textContent=on?'켬':'끔'}shd.value=h?hStart(h):todayK();shg.value=h&&h.goal?h.goal:'';
   shSync();sheet.classList.add('show');setTimeout(()=>shn.focus(),60);
 }
 function closeSheet(){sheet.classList.remove('show')}
+$('shwl').addEventListener('click',()=>{const t=$('shwl'),on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);t.querySelector('em').textContent=on?'켬':'끔';sfx('tap')});
 $('shx').addEventListener('click',()=>{sfx('tap');closeSheet()});
 $('shdq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');shd.value=shSync()[b.dataset.d];shSync();repop(b)});
 $('shgq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');shg.value=b.dataset.g;shSync();repop(b)});
@@ -742,7 +755,7 @@ $('shf').addEventListener('submit',e=>{
   const start=/^\d{4}-\d{2}-\d{2}$/.test(shd.value)?shd.value:todayK(),g=parseInt(shg.value,10);
   let h=shId&&habits.find(x=>x.id===shId);
   if(!h){h={id:nid()};habits.push(h)}
-  h.name=name;h.start=start;{const p=$('shp').value.trim(),m=$('shm').value.trim();if(p)h.plan=p;else delete h.plan;if(m)h.mini=m;else delete h.mini}if(g>=1&&g<=31)h.goal=g;else delete h.goal;
+  h.name=name;h.start=start;{const p=$('shp').value.trim(),m=$('shm').value.trim();if(p)h.plan=p;else delete h.plan;if(m)h.mini=m;else delete h.mini;if($('shwl').getAttribute('aria-pressed')==='true')h.wl=true;else delete h.wl}if(g>=1&&g<=31)h.goal=g;else delete h.goal;
   /* 시작 날짜가 없던 기존 습관도 이번에 저장 */
   putHabits();closeSheet();render(true);updXP();sfx('theme');toast(shId?'고쳤어요':'새 습관을 만들었어요');
 });
@@ -772,7 +785,7 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${idn?`<p class="idn">${esc(idn)}</p>`:''}
-  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),mY=st!=='on'&&missedY(h,cur),sk=streak(h,cur),sub=mY?(h.mini?`어제 놓침 · ${h.mini}만이라도`:'어제 놓침 · 조금이라도'):(h.plan||'');return `<button class="h${st?' '+st:''}${mY?' mis':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${sub?`<small class="hsub">${esc(sub)}</small>`:''}</span>${sk>=2?`<em class="stk n">${sk}일</em>`:''}<i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 시작한 습관이 없어요.':'아직 습관이 없어요.'}</p><button data-act="new">새 습관 만들기</button></div>`}</div>
+  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),mY=st!=='on'&&missedY(h,cur),sk=streak(h,cur),au=isAuto(cur,h.id),sub=au?`운동로그 · ${WK[cur].ex.slice(0,2).join(', ')}${WK[cur].ex.length>2?' 외 '+(WK[cur].ex.length-2):''} · ${WK[cur].n}세트`:mY?(h.mini?`어제 놓침 · ${h.mini}만이라도`:'어제 놓침 · 조금이라도'):(h.plan||'');return `<button class="h${st?' '+st:''}${mY?' mis':''}${au?' au':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${sub?`<small class="hsub">${esc(sub)}</small>`:''}</span>${sk>=2?`<em class="stk n">${sk}일</em>`:''}<i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 시작한 습관이 없어요.':'아직 습관이 없어요.'}</p><button data-act="new">새 습관 만들기</button></div>`}</div>
   <div class="row"><span>수면</span><div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span>${d.sleep==null?'':'<small>시간</small>'}</div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div></div>
   <div class="row"><span>기분</span><div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div></div>
   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
@@ -867,7 +880,7 @@ function rWeek(){
     return `<div class="col"><h3 class="${k===I.tk?'t':''}">${WD[dt.getDay()]}요일</h3><span class="sub">${pad(dt.getMonth()+1)}.${pad(dt.getDate())}</span>
     <div class="rg">${ring(H?c/H:0,104,11)}</div>
     <div class="tk">할 일</div>
-    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(h.name)}</span></button>`}).join('')||'<p class="note">시작한 습관이 없는 날이에요.</p>'}</div>
+    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}${isAuto(k,h.id)?' au':''}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(h.name)}</span></button>`}).join('')||'<p class="note">시작한 습관이 없는 날이에요.</p>'}</div>
     <div class="ft"><span>완료</span><b class="fc">${c}</b></div><div class="ft2"><span>못 함</span><b class="fn">${H-c}</b></div></div>`}).join('');
   return `<div class="w wide">${monNav()}
   <div class="wks">${I.weeks.map((w,i)=>`<button data-act="wk" data-i="${i}" aria-pressed="${i===wk}">W${i+1}</button>`).join('')}</div>
@@ -879,7 +892,7 @@ function rYear(){
   const now=endToday(),tk=todayK();
   const ks=[];for(let d=new Date(yr,0,1);d.getFullYear()===yr;d.setDate(d.getDate()+1))ks.push(key(d));
   const past=ks.filter(k=>parse(k)<=now);
-  const has=k=>{const d=days[k];return!!d&&nAct(k)>0&&(d.done.length>0||d.sleep!=null||d.mood!=null||!!d.memo)};
+  const has=k=>{const d=(days[k]||WK[k])?getDay(k):null;return!!d&&nAct(k)>0&&(d.done.length>0||d.sleep!=null||d.mood!=null||!!d.memo)};
   const rec=past.filter(has);
   const avg=rec.length?Math.round(rec.reduce((a,k)=>a+rate(k),0)/rec.length*100):0;
   const perfect=rec.filter(k=>doneN(k)===nAct(k)).length;
@@ -887,11 +900,11 @@ function rYear(){
   const lvl=k=>{if(parse(k)>now)return'fut';if(!has(k))return'';const r=rate(k);return r>=1?'l5':r>=.67?'l4':r>=.34?'l3':r>0?'l2':'l1'};
   const months=[...Array(12)].map((_,m)=>{
     const mk=ks.filter(k=>parse(k).getMonth()===m&&parse(k)<=now&&has(k));
-    const sl=mk.map(k=>days[k].sleep).filter(v=>v!=null);
+    const sl=mk.map(k=>getDay(k).sleep).filter(v=>v!=null);
     return{m,n:mk.length,p:mk.length?Math.round(mk.reduce((a,k)=>a+rate(k),0)/mk.length*100):null,s:sl.length?(sl.reduce((a,b)=>a+b,0)/sl.length).toFixed(1):null}});
   const cm=new Date().getFullYear()===yr?new Date().getMonth():-1;
   const hs=habits.map(h=>{const st=hStart(h),r=rec.filter(k=>k>=st),c=r.filter(k=>getDay(k).done.includes(h.id)).length;return{h,c,st,p:r.length?Math.round(c/r.length*100):0}}).sort((a,b)=>b.c-a.c);
-  const mc=MOODS.map((_,i)=>rec.filter(k=>days[k].mood===i).length),mmax=Math.max(1,...mc);
+  const mc=MOODS.map((_,i)=>rec.filter(k=>getDay(k).mood===i).length),mmax=Math.max(1,...mc);
   return `<div class="w wide"><div class="mh"><b><span class="n">${yr}</span>년</b><div class="nav"><button data-act="yp" aria-label="이전 해">‹</button><button data-act="yn" aria-label="다음 해">›</button></div></div>
   <div class="dash yr">
   <div class="p full"><div class="yb">
@@ -925,7 +938,7 @@ function rYear(){
 function rEdit(){
   return `<div class="w"><div class="mh"><b>내 습관</b></div>
   <button class="addb" data-act="new"><span>새 습관 만들기</span><b>+</b></button>
-  <div class="hl2">${habits.map((h,i)=>`<div class="ed2"><button class="nm" data-act="edit" data-h="${esc(h.id)}"><b>${esc(h.name)}</b><small>${fmtD(hStart(h))}부터 · 한 달 ${h.goal?h.goal+'일':'매일'}${h.plan?' · '+esc(h.plan):''}${streak(h)>=2?' · 연속 '+streak(h)+'일':''}</small></button><button data-act="up" data-i="${i}" aria-label="위로">↑</button><button data-act="dn" data-i="${i}" aria-label="아래로">↓</button><button class="del" data-act="del" data-i="${i}">삭제</button></div>`).join('')||'<p class="note">아직 습관이 없어요.</p>'}</div>
+  <div class="hl2">${habits.map((h,i)=>`<div class="ed2"><button class="nm" data-act="edit" data-h="${esc(h.id)}"><b>${esc(h.name)}</b><small>${fmtD(hStart(h))}부터 · 한 달 ${h.goal?h.goal+'일':'매일'}${h.wl?' · 운동로그 연결':''}${h.plan?' · '+esc(h.plan):''}${streak(h)>=2?' · 연속 '+streak(h)+'일':''}</small></button><button data-act="up" data-i="${i}" aria-label="위로">↑</button><button data-act="dn" data-i="${i}" aria-label="아래로">↓</button><button class="del" data-act="del" data-i="${i}">삭제</button></div>`).join('')||'<p class="note">아직 습관이 없어요.</p>'}</div>
   <details class="psy"><summary>이 앱에 들어간 습관 전략</summary>
    <div><b>언제·어디서 정하기</b>‘저녁 먹고 바로, 내 방에서’처럼 구체적으로 정해 두면, 그 상황이 오면 저절로 떠올라요. (실행 의도)</div>
    <div><b>최소 버전</b>힘든 날엔 아주 작게라도 해요. 하는 양보다 매일 끊기지 않는 게 습관을 만들어요. (2분 규칙)</div>
@@ -982,6 +995,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 const rerender=()=>render();
 /* 한 번 탭 = 체크 켜고 끄기, 빠르게 두 번 탭 = X */
 function doAct(a,b0,mode){
+  {const kk=b0.dataset.k||cur;if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 기록으로 자동 체크됐어요 · ${w.n}세트`,2200);sfx('tap');return}}
   const sel=`[data-act="${a}"][data-h="${CSS.escape(b0.dataset.h)}"]`+(b0.dataset.k?`[data-k="${b0.dataset.k}"]`:'');
   const fb=()=>b0.isConnected?b0:(view.querySelector(sel)||b0);
   if(a==='tog'){const b=fb();
@@ -1034,7 +1048,7 @@ view.addEventListener('click',e=>{
     if(!o||!Array.isArray(o.habits)||typeof o.days!=='object'){toast('기록 형식이 아니에요');return}
     const ok=/^\d{4}-\d{2}-\d{2}$/;let nh=0,nd=0;
     o.habits.forEach(x=>{if(!x||!x.id||!x.name)return;const h={id:String(x.id),name:String(x.name).slice(0,24)};
-      if(typeof x.goal==='number')h.goal=x.goal;if(typeof x.start==='string'&&ok.test(x.start))h.start=x.start;if(typeof x.plan==='string'&&x.plan)h.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)h.mini=x.mini.slice(0,30);
+      if(typeof x.goal==='number')h.goal=x.goal;if(typeof x.start==='string'&&ok.test(x.start))h.start=x.start;if(typeof x.plan==='string'&&x.plan)h.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)h.mini=x.mini.slice(0,30);if(x.wl===true)h.wl=true;
       const i=habits.findIndex(y=>y.id===h.id);if(i<0)habits.push(h);else habits[i]=h;nh++});
     for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
       if(!days[k]||(d.t||0)>=(days[k].t||0)){days[k]=d;nd++;if(db)db.doc(base+'/d-'+k).set(d).catch(()=>{})}}
@@ -1070,13 +1084,22 @@ sync.textContent='이 기기에만 저장';
     if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();maybeOnboard();return}
     const id=await u.id();if(!id)return;
     db=d;base=window.FB_MODE?'ht/'+id+'/d':'data/users/'+id;
+    if(window.FB_MODE){document.documentElement.classList.add('fbm');try{const ref=db.doc('data/users/'+id+'/planlog');if(ref&&ref.onSnapshot)ref.onSnapshot(sn=>{
+      try{const v=sn&&sn.data&&sn.data();const o=v&&v.json?JSON.parse(v.json):null;const nm={};BW.forEach((n,i)=>nm['bw'+i]=n);
+        (o&&Array.isArray(o.exercises)?o.exercises:[]).forEach(e=>{if(e&&e.id&&e.name)nm[e.id]=String(e.name)});
+        const W={};(o&&Array.isArray(o.sessions)?o.sessions:[]).forEach(se=>{if(!se||typeof se.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(se.date))return;
+          let n=0;const ex=[];(se.items||[]).forEach(it=>{const c=(it.sets||[]).filter(x=>x&&x.done).length;if(c){n+=c;const e=nm[it.exId]||'운동';if(!ex.includes(e))ex.push(e)}});
+          if(n){const w=W[se.date]||(W[se.date]={n:0,ex:[]});w.n+=n;ex.forEach(e=>{if(!w.ex.includes(e))w.ex.push(e)})}});
+        const ch=JSON.stringify(W)!==JSON.stringify(WK);WK=W;
+        if(ch){const a=document.activeElement;if(!(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')))render();updXP()}}catch(e){}
+    },()=>{})}catch(e){}}
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
     db.collection(base).onSnapshot(snap=>{
       clearTimeout(to);
       const fresh=!(snap.metadata&&snap.metadata.fromCache);
       snap.docs.forEach(s=>{
         const sid=s.id,v=s.data();if(!v)return;
-        if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);return o});habitsKnown=true}}
+        if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;return o});habitsKnown=true}}
         else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });

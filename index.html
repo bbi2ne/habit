@@ -549,8 +549,10 @@ function sfx(name,p){
       /* 부드럽게: 고음 깎는 필터 + 아주 옅은 울림 */
       const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;
       const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.13;fb.gain.value=.22;wet.gain.value=.16;
-      OUT=AC.createGain();OUT.gain.value=.9;
-      OUT.connect(lp);lp.connect(AC.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination);}
+      OUT=AC.createGain();OUT.gain.value=3.2;
+      /* 크게 키우되 찢어지지 않게 눌러 주는 압축기 */
+      const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.18;const mg=AC.createGain();mg.gain.value=1.7;cp.connect(mg);mg.connect(AC.destination);
+      OUT.connect(lp);lp.connect(cp);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(cp);}
     if(AC.state==='suspended')AC.resume();
     const t0=AC.currentTime+.01;
     /* 마림바 같은 둥근 음: 사인파 + 옅은 배음 */

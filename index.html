@@ -833,6 +833,18 @@ function rMonth(){
   <div class="p"><h2><span>기분</span><span class="seg">${[['day','날짜'],['sleep','수면'],['rate','달성률']].map(([v,l])=>`<button data-act="mx" data-v="${v}" aria-pressed="${moodX===v}">${l}</button>`).join('')}</span></h2><svg class="chart" id="cm"></svg><p class="sub" style="margin:8px 0 0">점이 진할수록 그날 달성률이 높아요.</p></div></div>
   </div></div>`;
 }
+/* 부드러운 곡선 (단조 3차 보간: 점을 지나되 위아래로 튀지 않음) */
+function curve(p){
+  if(p.length<2)return p.length?`M${p[0][0]},${p[0][1]}`:'';
+  const n=p.length,dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/(dx[i]||1)}
+  t[0]=m[0];t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${p[0][0]},${p[0][1]}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${p[i][0]+h},${p[i][1]+t[i]*h} ${p[i+1][0]-h},${p[i+1][1]-t[i+1]*h} ${p[i+1][0]},${p[i+1][1]}`}
+  return d;
+}
 function line(svg,vals,min,max,ticks,fill){
   if(!svg)return;
   const W=svg.clientWidth||320,Ht=svg.clientHeight||170,L=40,R=8,T=10,B=22;
@@ -842,9 +854,9 @@ function line(svg,vals,min,max,ticks,fill){
   let segs=[],seg=[];
   vals.forEach((v,i)=>{if(v==null){if(seg.length)segs.push(seg);seg=[]}else seg.push([x(i),y(v)])});
   if(seg.length)segs.push(seg);
-  const paths=segs.map(s=>{const pts=s.map(p=>p.join(',')).join(' ');
-    return (fill&&s.length>1?`<polygon class="fl" points="${s[0][0]},${y(min)} ${pts} ${s[s.length-1][0]},${y(min)}" style="fill:var(--accd)"/>`:'')+`<polyline class="ln" pathLength="1" points="${pts}" fill="none" style="stroke:${fill?'var(--acc)':'var(--ink)'}" stroke-width="2"/>`}).join('');
-  const dots=fill?'':vals.map((v,i)=>v==null?'':`<rect class="dt" style="--j:${i}" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6" style="fill:var(--acc)"/>`).join('');
+  const paths=segs.map(s=>{const d=curve(s);
+    return (fill&&s.length>1?`<path class="fl" d="${d} L${s[s.length-1][0]},${y(min)} L${s[0][0]},${y(min)} Z" style="fill:var(--accd)"/>`:'')+`<path class="ln" pathLength="1" d="${d}" fill="none" style="stroke:${fill?'var(--acc)':'var(--ink)'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
+  const dots=fill?'':vals.map((v,i)=>v==null?'':`<rect class="dt" style="--j:${i};fill:var(--acc)" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6"/>`).join('');
   svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.classList.toggle('anim',animCharts);
   svg.innerHTML=g+paths+dots+(vals.every(v=>v==null)?`<text x="${W/2}" y="${Ht/2}" text-anchor="middle" fill="#55524c" font-size="13" style="font-family:Pretendard Variable,Pretendard,sans-serif">아직 기록이 없어요</text>`:'');
 }

@@ -981,7 +981,7 @@ function updStage(d0,d1){busyUntil=performance.now()+1900;
     if(!el){fin();return}
     const boss=el.classList.contains('bs');
     if(boss&&w.bHp>0){strike(el,()=>{slashFx(el);spark(el);tierFx(el,true);el.querySelectorAll('.hp u').forEach((u,i)=>u.classList.toggle('off',i>=w.bHp));repop(el,'hit');sfx('bosshit');fin()});return}
-    strike(el,()=>{slashFx(el);tierFx(el,boss);sfx(boss?'bossdie':'sdie');goldFx(el,boss?40:10);if(boss)repop(st,'shake');
+    strike(el,()=>{slashFx(el);tierFx(el,boss);sfx(boss?'bossdie':'sdie');goldFx(el,GD>0?GD:(boss?40:10));if(boss)repop(st,'shake');
       el.style.visibility='hidden';pixelBurst(el,boss?BOSS:SLIME,boss?PAL_B:PAL_S);
       setTimeout(()=>{if($('foes')===foes)foes.innerHTML=foeHTML(w,'come');fin()},boss?850:700)});
   }else{foes.innerHTML=foeHTML(w,'spawn');fin()}
@@ -998,13 +998,16 @@ const costOf=l=>Math.round(20*Math.pow(1.25,l)/10)*10;
 const SELL=[0,0,0,70,130,220,380,660,1180,2210,4260,9570,15000,24000,38000,60000,95000,150000,240000,380000,600000];
 const sellOf=l=>SELL[l]||0;
 const failOf=l=>l<5?'stay':l<10?'down':l<15?'risk1':'risk2';
-let RPG={sw:0,best:0,spent:0,sold:0,log:[],inv:[],prot:0,useProt:true,t:0};
+let RPG={sw:0,best:0,spent:0,sold:0,log:[],inv:[],prot:0,useProt:true,eco:0,t:0};
+function ecoReset(){if((RPG.eco||0)>=2)return;const had=RPG.sold||RPG.spent;RPG.sold=0;RPG.spent=0;RPG.eco=2;saveRpg();{const g=$('stgg');if(g)g.textContent=fmtG(gold())+'G'}if(had)setTimeout(()=>toast(`골드 초기화 · ${fmtG(gold())}G`,2200),1600)}
 const PROT_COST=50;
-const INVMAX=8;
+const INVMAX=8;let GD=0;
 const cleanInv=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.lv==='number').slice(0,INVMAX).map(x=>({id:String(x.id||Math.random().toString(36).slice(2,8)),lv:Math.max(0,Math.min(20,x.lv|0))})):[];
 try{const r=JSON.parse(localStorage.getItem('trk1rpg')||'null');if(r&&typeof r.sw==='number'){RPG={...RPG,...r};RPG.inv=cleanInv(r.inv)}}catch(e){}
 function saveRpg(){RPG.t=Date.now();try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}if(db)db.doc(base+'/rpg').set(RPG).catch(()=>{})}
-const earnedGold=()=>[...new Set([...Object.keys(days),...Object.keys(WK)])].reduce((a,k)=>{const n=doneN(k),t=nAct(k);return a+n*10+(t&&n===t?30:0)},0);
+const streakGold=()=>{const tk=todayK();let g=0;habits.forEach(h=>{const st=hStart(h);let d=parse(st),c=0,miss=0;for(let i=0;i<1500;i++){const k=key(d);if(k>tk)break;
+    if(getDay(k).done.includes(h.id)){if(miss>=2)c=0;c++;miss=0;g+=c}else if(k!==tk){miss++;if(miss>=2)c=0}d.setDate(d.getDate()+1)}});return g};
+const earnedGold=()=>[...new Set([...Object.keys(days),...Object.keys(WK)])].reduce((a,k)=>{const n=doneN(k),t=nAct(k);return a+n*10+(t&&n===t?30:0)},0)+streakGold();
 const gold=()=>Math.max(0,earnedGold()+RPG.sold-RPG.spent);
 const fmtG=n=>n.toLocaleString('ko-KR');
 function swordSVG(l){const t=tierOf(l),c=t[2],pal={B:c,L:`color-mix(in srgb,${c} 45%,#fff)`,G:l>=10?'#e8c35a':'#6b6b6b',H:'#5a3a22',P:l>=10?'#e8c35a':'#6b6b6b'};return sprite(SWD,pal)}
@@ -1023,7 +1026,7 @@ function forgeHTML(){
   <p class="lbl" style="margin:22px 0 8px"><span>보관함</span><span class="n">${RPG.inv.length} / ${INVMAX}</span></p>
   <div class="inv">${RPG.inv.length?[...RPG.inv].sort((a,b)=>b.lv-a.lv).map(x=>{const tt=tierOf(x.lv);return `<div class="it"><i class="ic">${swordSVG(x.lv)}</i><span><b class="n" style="color:${tt[2]}">+${x.lv}</b> ${tt[1]}</span><button type="button" data-inv="eq" data-id="${esc(x.id)}">장착</button><button type="button" data-inv="sell" data-id="${esc(x.id)}"${sellOf(x.lv)?'':' disabled'}>${sellOf(x.lv)?fmtG(sellOf(x.lv))+'G':'-'}</button></div>`}).join(''):'<p class="empty2">비어 있음 · 강화한 검을 보관하고 새 검으로 다시 도전</p>'}</div>
   <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매',prot:'보호'}[x.r]}</b></div>`).join('')||'<p>기록 없음</p>'}</div>
-  <p class="note">슬라임 10G · 웨이브 클리어 +30G</p>
+  <p class="note">슬라임 10G · n일째면 +nG · 웨이브 클리어 +30G</p>
   </div>`;
 }
 let forging=false;
@@ -1365,9 +1368,9 @@ function doAct(a,b0,mode){
   {const kk=b0.dataset.k||cur;if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 · ${w.n}세트`,1600);sfx('tap');return}}
   const sel=`[data-act="${a}"][data-h="${CSS.escape(b0.dataset.h)}"]`+(b0.dataset.k?`[data-k="${b0.dataset.k}"]`:'');
   const fb=()=>b0.isConnected?b0:(view.querySelector(sel)||b0);
-  if(a==='tog'){const b=fb();const d0=doneN(cur);
+  if(a==='tog'){const b=fb();const d0=doneN(cur),g0=gold();
     const old=nAct(cur)?Math.round(doneN(cur)/nAct(cur)*100):0,s1=snapState(cur,b.dataset.h);
-    toggle(cur,b.dataset.h,mode);setSt(b,stOf(cur,b.dataset.h));repop(b);updStage(d0,doneN(cur));
+    toggle(cur,b.dataset.h,mode);setSt(b,stOf(cur,b.dataset.h));repop(b);GD=gold()-g0;updStage(d0,doneN(cur));
     {const hb=habits.find(x=>x.id===b.dataset.h);if(hb){const old=+(b.querySelector('.stk b')||{textContent:0}).textContent,hs=hSub(hb,cur);b.classList.toggle('mis',hs.mY);let el=b.querySelector('.hsub');
      if(hs.html){if(!el){el=document.createElement('small');el.className='hsub';b.querySelector('span').appendChild(el)}el.innerHTML=hs.html;const ne=el.querySelector('.stk');if(ne&&+ne.querySelector('b').textContent>old)repop(ne)}else if(el)el.remove()}}
     const n=doneN(cur),p=nAct(cur)?Math.round(n/nAct(cur)*100):0;
@@ -1451,7 +1454,7 @@ sync.textContent='이 기기에만 저장';
 (async()=>{
   try{
     const u=await claude.use('user'),d=await claude.use('db');
-    if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();maybeOnboard();return}
+    if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();maybeOnboard();ecoReset();return}
     const id=await u.id();if(!id)return;
     db=d;base=window.FB_MODE?'ht/'+id+'/d':'data/users/'+id;
     if(window.FB_MODE){document.documentElement.classList.add('fbm');try{const ref=db.doc('data/users/'+id+'/planlog');if(ref&&ref.onSnapshot)ref.onSnapshot(sn=>{
@@ -1470,12 +1473,12 @@ sync.textContent='이 기기에만 저장';
       snap.docs.forEach(s=>{
         const sid=s.id,v=s.data();if(!v)return;
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;return o});habitsKnown=true}}
-        else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
+        else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,eco:+v.eco||0,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
         else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;cache();
-      if(fresh){fixStarts(true);maybeOnboard()}
+      if(fresh){fixStarts(true);maybeOnboard();ecoReset()}
       const sig=JSON.stringify([habits,days]);const same=sig===render.sig;render.sig=sig;
       sync.textContent=fresh?'계정에 저장됨':'동기화 중';
       const a=document.activeElement;

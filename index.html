@@ -102,7 +102,7 @@ window.FB_MODE=true;
 .dh .pc{text-align:right;padding-left:10px}
 .dh .pc .n{font-size:clamp(38px,11vw,52px);line-height:1}
 .dh .pc small{display:block}
-.stg{flex:none;background:var(--pan);padding:5px 10px 7px;position:relative;overflow:hidden}
+.stg{flex:none;background:var(--pan);padding:5px 10px 7px;position:relative;overflow-x:clip;overflow-y:visible;z-index:2}
 .stgh{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);margin-bottom:3px;white-space:nowrap}
 .stgh #stgl{font-weight:700;color:var(--ink)}
 .stg.clear #stgl{color:var(--acc)}
@@ -755,7 +755,7 @@ function afterToggle(k,h,el,s1){
   if(!s1.full&&s2.full)ev.push({type:'day',kicker:`${d.getMonth()+1}월 ${d.getDate()}일`,big:'100%',title:'오늘 목표 달성',sub:`할 일 ${nAct(k)}개를 전부 해냈어요. 보너스 +50 XP`});
   if(s1.hc<g&&s2.hc>=g&&hb)ev.push({type:'goal',kicker:`${d.getMonth()+1}월 목표`,big:g+'일',title:`${hb.name} 목표 달성`,sub:`이번 달 ${g}일 목표를 채웠어요.`});
   ev.sort((a,b)=>['level','goal','day'].indexOf(a.type)-['level','goal','day'].indexOf(b.type));
-  const st=stOf(k,h);if(ev.length)setTimeout(()=>celebrate(ev),280);else sfx(st==='on'?'check':st==='x'?'xmark':'uncheck');
+  const st=stOf(k,h);if(ev.length)setTimeout(()=>celebrate(ev),Math.max(280,(typeof busyUntil==='number'?busyUntil:0)-performance.now()-700));else sfx(st==='on'?'check':st==='x'?'xmark':'uncheck');
 }
 
 /* ---------- 오늘의 웨이브: 습관 하나 = 슬라임 하나, 마지막 보스는 습관 2개 ---------- */
@@ -814,7 +814,9 @@ function splat(el,big){
     if(e<1700)requestAnimationFrame(step);else P.forEach(p=>p.d.remove())};
   requestAnimationFrame(step);
 }
-function updStage(d0,d1){
+let busyUntil=0,srT=null;
+function safeRender(){const now=performance.now();if(now<busyUntil){clearTimeout(srT);srT=setTimeout(safeRender,busyUntil-now+60);return}const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;render()}
+function updStage(d0,d1){busyUntil=performance.now()+2600;
   const st=$('stg');if(!st)return;const w=wave(),foes=$('foes');
   const fin=()=>{st.classList.toggle('clear',d1>=w.N);$('stgl').textContent=d1>=w.N?'웨이브 클리어':'오늘의 웨이브';$('stgr').textContent=stgTxt(w)};
   if(Math.abs(d1-d0)!==1||!foes){const t=document.createElement('div');t.innerHTML=stageHTML();if(t.firstElementChild)st.replaceWith(t.firstElementChild);return}
@@ -1223,7 +1225,7 @@ sync.textContent='이 기기에만 저장';
           let n=0;const ex=[];(se.items||[]).forEach(it=>{const c=(it.sets||[]).filter(x=>x&&x.done).length;if(c){n+=c;const e=nm[it.exId]||'운동';if(!ex.includes(e))ex.push(e)}});
           if(n){const w=W[se.date]||(W[se.date]={n:0,ex:[]});w.n+=n;ex.forEach(e=>{if(!w.ex.includes(e))w.ex.push(e)})}});
         const ch=JSON.stringify(W)!==JSON.stringify(WK);WK=W;
-        if(ch){const a=document.activeElement;if(!(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')))render();updXP()}}catch(e){}
+        if(ch){safeRender();updXP()}}catch(e){}
     },()=>{})}catch(e){}}
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
     db.collection(base).onSnapshot(snap=>{
@@ -1240,7 +1242,7 @@ sync.textContent='이 기기에만 저장';
       const sig=JSON.stringify([habits,days]);const same=sig===render.sig;render.sig=sig;
       sync.textContent=fresh?'계정에 저장됨':'동기화 중';
       const a=document.activeElement;
-      if(!same&&!(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')))render();
+      if(!same)safeRender();
       updXP();
     },()=>{clearTimeout(to);sync.textContent='연결 안 됨, 기기에만 저장'});
   }catch(e){sync.textContent='이 기기에만 저장'}

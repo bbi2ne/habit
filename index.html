@@ -18,7 +18,7 @@ button{cursor:pointer;touch-action:manipulation}
 body{letter-spacing:-.01em}
 .w{max-width:620px;margin:0 auto;padding:0 16px}
 .w.wide{max-width:1240px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
 </style>
 <meta name="theme-color" content="#000000">
 <meta name="description" content="습관 체크 · 수면 · 기분 · 경험치 · 통계">
@@ -708,7 +708,9 @@ const cache=()=>{try{localStorage.setItem('trk1',JSON.stringify({habits,days}))}
 const $=id=>document.getElementById(id);
 const view=$('view'),sync=$('sync');
 const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms||1600)};
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let calmOn=false;try{calmOn=localStorage.getItem('trk1calm')==='1'}catch(e){}
+const RM={get matches(){return calmOn}};
+document.documentElement.classList.toggle('rm',calmOn);
 function countUp(el,from,to,suf){if(!el)return;if(RM.matches||from===to){el.textContent=to+suf;return}const t0=performance.now(),d=650;const f=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(from+(to-from)*e)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 let soundOn=true;try{soundOn=localStorage.getItem('trk1snd')!=='0'}catch(e){}
 let AC=null;
@@ -1430,6 +1432,8 @@ function rEdit(){
   <p class="note">이름을 눌러 수정</p>
   <p class="lbl" style="margin-top:28px"><span>되고 싶은 나</span></p>
   <input class="idin" id="idn" maxlength="40" value="${esc(idn)}" placeholder="예: 나는 매일 몸을 단련하는 사람이다">
+  <p class="lbl" style="margin-top:28px"><span>애니메이션 줄이기</span></p>
+  <button class="tg" data-act="calm" aria-pressed="${calmOn}"><span>움직임 끄기</span><i><b></b></i><em>${calmOn?'켬':'끔'}</em></button>
   <p class="lbl" style="margin-top:28px"><span>효과음</span></p>
   <button class="tg" data-act="snd" aria-pressed="${soundOn}"><span>효과음</span><i><b></b></i><em>${soundOn?'켬':'끔'}</em></button>
   <p class="lbl" style="margin-top:28px"><span>테마 색</span></p>
@@ -1553,6 +1557,7 @@ view.addEventListener('click',e=>{
   if(a==='wk'){sfx('tap');wk=+b.dataset.i;view.innerHTML='';render(true);return}
   if(a==='up'||a==='dn'){sfx('tap');const i=+b.dataset.i,j=a==='up'?i-1:i+1;if(j<0||j>=habits.length)return;[habits[i],habits[j]]=[habits[j],habits[i]];putHabits();render();return}
   if(a==='del'){const i=+b.dataset.i;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='확인';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제'}},2500);return}sfx('del');habits.splice(i,1);putHabits();updXP();render();toast('삭제됨');return}
+  if(a==='calm'){calmOn=!calmOn;try{localStorage.setItem('trk1calm',calmOn?'1':'0')}catch(e){}document.documentElement.classList.toggle('rm',calmOn);b.setAttribute('aria-pressed',calmOn);b.querySelector('em').textContent=calmOn?'켬':'끔';sfx('tap');return}
   if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('trk1snd',soundOn?'1':'0')}catch(e){}b.setAttribute('aria-pressed',soundOn);b.querySelector('em').textContent=soundOn?'켬':'끔';sfx('tap');return}
   if(a==='forge'){sfx('tap');openForge();return}
   if(a==='new'){sfx('tap');openSheet(null);return}

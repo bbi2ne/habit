@@ -713,6 +713,11 @@ function countUp(el,from,to,suf){if(!el)return;if(RM.matches||from===to){el.text
 let soundOn=true;try{soundOn=localStorage.getItem('trk1snd')!=='0'}catch(e){}
 let AC=null;
 let OUT=null;
+/* 첫 터치 순간(직접 손가락이 닿은 그 순간)에 소리 장치를 깨워 둠: 아이폰은 이때가 아니면 소리를 막음 */
+let audioReady=false;
+function unlockAudio(){if(audioReady||!soundOn)return;try{sfx('__wake');if(AC){if(AC.state!=='running')AC.resume();const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0);if(AC.state==='running')audioReady=true;else AC.resume().then(()=>{audioReady=AC.state==='running'}).catch(()=>{})}}catch(e){}}
+['pointerdown','touchstart','touchend','mousedown','keydown','click'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running'){audioReady=false}});
 function sfx(name,p){
   if(!soundOn)return;
   try{

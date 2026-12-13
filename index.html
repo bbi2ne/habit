@@ -66,7 +66,7 @@ window.FB_MODE=true;
 </style>
 </head>
 <body>
-<div id="fblogin"><div class="mk"><svg width="34" height="34" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="square"/></svg></div><h1>습관 트래커</h1><p>매일 할 일 · 수면 · 기분 · 경험치 · 통계<br>구글 계정으로 로그인하면 기록이 저장돼요<br>운동로그와 같은 계정을 써요</p><button onclick="fbLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google로 로그인</button><div id="fberr"></div></div>
+<div id="fblogin"><div class="mk"><svg width="34" height="34" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="square"/></svg></div><h1>습관 트래커</h1><p>운동로그와 같은 계정으로 로그인</p><button onclick="fbLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google로 로그인</button><div id="fberr"></div></div>
 
 <style>
 .top{flex:none;padding-top:env(safe-area-inset-top)}
@@ -130,7 +130,7 @@ window.FB_MODE=true;
 .foes .spawn{animation:spawn .6s cubic-bezier(.3,.7,.3,1.5)!important}
 .foes .hit{animation:hit .6s!important}
 .hero.atk{animation:atk .3s ease}
-.stg.clear .foes::after{content:"내일 새 웨이브가 와요";font-size:12px;color:var(--mute);align-self:center;white-space:nowrap}
+.stg.clear .foes::after{content:"다음 웨이브: 내일";font-size:12px;color:var(--mute);align-self:center;white-space:nowrap}
 
 .stg.clear .hero{animation:cheer .5s ease 3}
 .gfx{position:absolute;transform:translateX(-50%);color:#e8c35a;font-size:13px;font-weight:800;pointer-events:none;z-index:4;animation:gfx 1.3s ease-out forwards}
@@ -472,10 +472,10 @@ svg text{font-family:var(--num)}
 .fgst{position:relative;height:250px;background:var(--pan);display:grid;place-items:center;overflow:hidden;margin-top:6px}
 .fgsw{width:66px;position:relative;z-index:1}
 .fgsw svg{display:block;width:100%;height:auto}
-.fgsw.tink{animation:tink .3s}
-.fgsw.up{animation:swup .7s cubic-bezier(.3,.7,.3,1.4)}
-.fgsw.shake{animation:hit .6s}
-.fgsw.boom{animation:boom .9s forwards}
+.fgsw.tink{animation:tink .22s}
+.fgsw.up{animation:swup .4s cubic-bezier(.3,.7,.3,1.4)}
+.fgsw.shake{animation:hit .35s}
+.fgsw.boom{animation:boom .55s forwards}
 @keyframes tink{30%{transform:rotate(-6deg) translateY(3px);filter:brightness(1.8)}}
 @keyframes swup{0%{transform:scale(.6);filter:brightness(3)}60%{transform:scale(1.12)}}
 @keyframes boom{0%{filter:brightness(3)}20%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(.2) rotate(-30deg);opacity:0}}
@@ -483,7 +483,7 @@ svg text{font-family:var(--num)}
 .aura i{position:absolute;bottom:-8px;width:4px;height:4px;background:var(--tc);animation:emb 2.6s linear infinite}
 @keyframes emb{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-250px);opacity:0}}
 .fgres{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:26px;font-weight:800;z-index:2;opacity:0}
-.fgres.ok,.fgres.fail,.fgres.boom{opacity:1;animation:celpop .5s cubic-bezier(.2,.9,.25,1.3) both}
+.fgres.ok,.fgres.fail,.fgres.boom{opacity:1;animation:celpop .3s cubic-bezier(.2,.9,.25,1.3) both}
 .fgres.ok{color:#ffe14d}.fgres.fail{color:var(--mute)}.fgres.boom{color:#ff4d4d}
 .fgname{text-align:center;font-size:20px;font-weight:700;margin:16px 0 6px}
 .fgname b{font-size:30px;margin-right:4px}
@@ -577,7 +577,7 @@ svg text{font-family:var(--num)}
 <div class="ob" id="ob" role="dialog" aria-modal="true" aria-labelledby="obh"><form class="obin" id="obf" autocomplete="off">
  <small class="obk">시작하기 전에</small>
  <h2 id="obh">어떤 사람이 되고 싶나요?</h2>
- <p class="obp">‘운동해야지’보다 ‘나는 운동하는 사람이다’라고 생각할 때 습관이 더 오래가요. 매일 오늘 화면 맨 위에 보여 줄게요.</p>
+ <p class="obp">오늘 화면 맨 위에 늘 떠 있을 한 줄이에요.</p>
  <label class="obl"><span>나는</span><input id="obv" maxlength="28" placeholder="매일 몸을 단련하는"><span>사람이다</span></label>
  <div class="qk obq"><button type="button">매일 몸을 단련하는</button><button type="button">꾸준히 공부하는</button><button type="button">일찍 일어나는</button><button type="button">책을 가까이하는</button><button type="button">건강하게 먹는</button><button type="button">약속을 지키는</button></div>
  <p class="obpv" id="obpv"></p>
@@ -587,9 +587,9 @@ svg text{font-family:var(--num)}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shh"><form class="sh" id="shf" autocomplete="off">
  <div class="shtop"><button type="button" id="shx">취소</button><h2 id="shh">새 습관</h2><button class="ok">저장</button></div>
  <label class="fl2"><span>이름</span><input class="big" id="shn" maxlength="24" placeholder="예: 독서 20분"></label>
- <label class="fl2"><span>언제, 어디서 할까요? <em class="why">미리 정해 두면 실천할 확률이 크게 올라가요</em></span><input class="mid" id="shp" maxlength="40" placeholder="예: 저녁 먹고 바로, 내 방에서"></label>
- <div class="fl2 wlrow" id="wlrow"><span>운동로그와 연결 <em class="why">운동로그에서 세트를 하나라도 끝내면 자동 체크</em></span><button type="button" class="tg" id="shwl" aria-pressed="false"><span>운동로그 기록으로 자동 체크</span><i><b></b></i><em>끔</em></button></div>
- <label class="fl2"><span>최소 버전 <em class="why">힘든 날엔 이것만 해도 체크해요</em></span><input class="mid" id="shm" maxlength="30" placeholder="예: 책 한 쪽, 푸쉬업 1개"></label>
+ <label class="fl2"><span>언제, 어디서 할까요? <em class="why">선택</em></span><input class="mid" id="shp" maxlength="40" placeholder="예: 저녁 먹고 바로, 내 방에서"></label>
+ <div class="fl2 wlrow" id="wlrow"><span>운동로그와 연결 <em class="why">세트 1개 이상이면 자동 체크</em></span><button type="button" class="tg" id="shwl" aria-pressed="false"><span>운동로그 기록으로 자동 체크</span><i><b></b></i><em>끔</em></button></div>
+ <label class="fl2"><span>최소 버전 <em class="why">힘든 날용</em></span><input class="mid" id="shm" maxlength="30" placeholder="예: 책 한 쪽, 푸쉬업 1개"></label>
  <div class="fl2"><span>시작 날짜</span><div class="qk" id="shdq"><button type="button" data-d="t">오늘</button><button type="button" data-d="y">어제</button><button type="button" data-d="n">내일</button><button type="button" data-d="w">다음 주 월요일</button><button type="button" data-d="m">이번 달 1일</button></div>
   <div class="dt2"><input type="date" id="shd" aria-label="시작 날짜"><span id="shdl"></span></div></div>
  <div class="fl2"><span>한 달 목표</span><div class="qk" id="shgq"><button type="button" data-g="">매일</button><button type="button" data-g="25">25일</button><button type="button" data-g="20">20일</button><button type="button" data-g="15">15일</button><button type="button" data-g="10">10일</button><button type="button" data-g="8">8일</button></div>
@@ -799,9 +799,9 @@ function afterToggle(k,h,el,s1){
   const d=parse(k),ad=hb?[...Array(new Date(d.getFullYear(),d.getMonth()+1,0).getDate())].filter((_,i)=>key(new Date(d.getFullYear(),d.getMonth(),i+1))>=hStart(hb)).length:0,g=hb&&hb.goal?Math.min(hb.goal,ad):ad;
   const isLk=stOf(k,h)==='on'&&lucky(k,h);floatXP(el,s2.xp-s1.xp,isLk?'보너스':'');updXP();if(isLk&&s2.xp>s1.xp)setTimeout(()=>sfx('lucky'),120);
   const ev=[];
-  if(s2.lv>s1.lv)ev.push({type:'level',kicker:'레벨 업',big:'Lv '+s2.lv,title:`레벨 ${s2.lv} 달성`,sub:`지금까지 모은 경험치 ${s2.xp} XP${idn?' · '+idn:''}`});
-  if(!s1.full&&s2.full)ev.push({type:'day',kicker:`${d.getMonth()+1}월 ${d.getDate()}일`,big:'100%',title:'오늘 목표 달성',sub:`할 일 ${nAct(k)}개를 전부 해냈어요. 보너스 +50 XP`});
-  if(s1.hc<g&&s2.hc>=g&&hb)ev.push({type:'goal',kicker:`${d.getMonth()+1}월 목표`,big:g+'일',title:`${hb.name} 목표 달성`,sub:`이번 달 ${g}일 목표를 채웠어요.`});
+  if(s2.lv>s1.lv)ev.push({type:'level',kicker:'레벨 업',big:'Lv '+s2.lv,title:`레벨 ${s2.lv} 달성`,sub:`누적 ${s2.xp} XP${idn?' · '+idn:''}`});
+  if(!s1.full&&s2.full)ev.push({type:'day',kicker:`${d.getMonth()+1}월 ${d.getDate()}일`,big:'100%',title:'오늘 목표 달성',sub:`${nAct(k)}개 전부 완료 · +50 XP`});
+  if(s1.hc<g&&s2.hc>=g&&hb)ev.push({type:'goal',kicker:`${d.getMonth()+1}월 목표`,big:g+'일',title:`${hb.name} 목표 달성`,sub:`이번 달 ${g}일 달성`});
   ev.sort((a,b)=>['level','goal','day'].indexOf(a.type)-['level','goal','day'].indexOf(b.type));
   const st=stOf(k,h);if(ev.length)setTimeout(()=>celebrate(ev),Math.max(280,(typeof busyUntil==='number'?busyUntil:0)-performance.now()-700));else sfx(st==='on'?'check':st==='x'?'xmark':'uncheck');
 }
@@ -898,16 +898,16 @@ const fmtG=n=>n.toLocaleString('ko-KR');
 function swordSVG(l){const t=tierOf(l),c=t[2],pal={B:c,L:`color-mix(in srgb,${c} 45%,#fff)`,G:l>=10?'#e8c35a':'#6b6b6b',H:'#5a3a22',P:l>=10?'#e8c35a':'#6b6b6b'};return sprite(SWD,pal)}
 function forgeHTML(){
   const l=RPG.sw,t=tierOf(l),g=gold(),c=costOf(l),r=RATE[l]||0,f=failOf(l),sp=sellOf(l);
-  const fl={stay:'실패해도 그대로예요',down:'실패하면 한 단계 떨어져요',risk1:'실패하면 25% 확률로 부서져요 (아니면 한 단계 하락)',risk2:'실패하면 40% 확률로 부서져요 (아니면 한 단계 하락)'}[f];
+  const fl={stay:'실패 시 유지',down:'실패 시 -1',risk1:'실패 시 -1 · 파괴 25%',risk2:'실패 시 -1 · 파괴 40%'}[f];
   return `<div class="fgin">
   <div class="fgtop"><button type="button" id="fgx">닫기</button><h2>대장간</h2><span class="n fgg" id="fgg">${fmtG(g)} G</span></div>
   <div class="fgst" id="fgst" style="--tc:${t[2]}"><div class="aura">${l>=6?[...Array(l>=15?14:l>=10?10:6)].map((_,i)=>`<i style="left:${8+((i*37)%84)}%;animation-delay:${(i*0.37)%2.6}s"></i>`).join(''):''}</div><div class="fgsw" id="fgsw">${swordSVG(l)}</div><div class="fgres" id="fgres"></div></div>
   <p class="fgname"><b class="n" style="color:${t[2]}">+${l}</b> ${t[1]}</p>
-  ${l>=MAXSW?'<p class="fginfo">최고 단계예요. 전설의 검을 완성했어요.</p>':`<p class="fginfo">+${l+1} 도전 · 성공 <b>${r}%</b> · 비용 <b>${fmtG(c)}G</b><br>${fl}</p>
+  ${l>=MAXSW?'<p class="fginfo">최대 강화</p>':`<p class="fginfo">다음 +${l+1} · 성공률 <b>${r}%</b><br>${fl}</p>
   <button type="button" class="fggo" id="fggo"${g<c?' data-poor="1"':''}>강화하기 <span class="n">${fmtG(c)}G</span></button>`}
-  <div class="fgrow"><button type="button" id="fgsell"${sp?'':' disabled'}>${sp?`팔기 +${fmtG(sp)}G`:'+3부터 팔 수 있어요'}</button><span>최고 기록 <b class="n">+${RPG.best}</b></span></div>
-  <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매'}[x.r]}</b></div>`).join('')||'<p>아직 강화 기록이 없어요.</p>'}</div>
-  <p class="note">골드는 슬라임을 잡을 때마다 10G, 하루 습관을 다 깨면 30G를 더 받아요. 강화한 검은 기사가 들고 싸워요.</p>
+  <div class="fgrow"><button type="button" id="fgsell"${sp?'':' disabled'}>${sp?`판매 +${fmtG(sp)}G`:'판매 불가'}</button><span>최고 <b class="n">+${RPG.best}</b></span></div>
+  <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매'}[x.r]}</b></div>`).join('')||'<p>기록 없음</p>'}</div>
+  <p class="note">슬라임 10G · 웨이브 클리어 +30G</p>
   </div>`;
 }
 let forging=false;
@@ -916,28 +916,28 @@ function closeForge(){if(forging)return;$('forge').classList.remove('show');if(t
 function bindForge(){
   $('fgx').onclick=()=>{sfx('tap');closeForge()};
   const go=$('fggo');if(go)go.onclick=doForge;
-  const sb=$('fgsell');if(sb&&!sb.disabled)sb.onclick=()=>{if(forging)return;if(sb.dataset.sure!=='1'){sb.dataset.sure='1';sb.textContent=`정말 팔까요? +${fmtG(sellOf(RPG.sw))}G`;sfx('tap');setTimeout(()=>{if(sb.isConnected&&sb.dataset.sure==='1'){sb.dataset.sure='';sb.textContent=`팔기 +${fmtG(sellOf(RPG.sw))}G`}},2500);return}
-    const v=sellOf(RPG.sw);RPG.log=[{f:RPG.sw,to:0,r:'sell'},...(RPG.log||[])].slice(0,20);RPG.sold+=v;RPG.sw=0;saveRpg();sfx('coin');toast(`${fmtG(v)}G에 팔았어요`);openForge()};
+  const sb=$('fgsell');if(sb&&!sb.disabled)sb.onclick=()=>{if(forging)return;if(sb.dataset.sure!=='1'){sb.dataset.sure='1';sb.textContent=`한 번 더 누르면 판매`;sfx('tap');setTimeout(()=>{if(sb.isConnected&&sb.dataset.sure==='1'){sb.dataset.sure='';sb.textContent=`판매 +${fmtG(sellOf(RPG.sw))}G`}},2500);return}
+    const v=sellOf(RPG.sw);RPG.log=[{f:RPG.sw,to:0,r:'sell'},...(RPG.log||[])].slice(0,20);RPG.sold+=v;RPG.sw=0;saveRpg();sfx('coin');toast(`+${fmtG(v)}G`);openForge()};
 }
 function fgFx(kind){const st=$('fgst');if(!st)return;const a=st.getBoundingClientRect(),sw=$('fgsw').getBoundingClientRect();const cx=sw.left-a.left+sw.width/2,cy=sw.top-a.top+sw.height*.35;
   const n=kind==='boom'?34:kind==='ok'?22:8;const col=kind==='boom'?['#8f8577','#dcdcdc','#555','#fff']:kind==='ok'?['#fff',tierOf(RPG.sw)[2],'#ffe14d','var(--acc)']:['#fff','#ffd27a'];
   for(let i=0;i<n;i++){const p=document.createElement('span');p.className='pt';const ang=Math.random()*Math.PI*2,r=(kind==='tink'?14:40)+Math.random()*(kind==='boom'?80:50);const z=kind==='boom'?3+Math.random()*5:3;
-    p.style.cssText=`left:${cx}px;top:${cy+(kind==='boom'?Math.random()*sw.height*.6:0)}px;width:${z}px;height:${z}px;background:${col[i%col.length]};--dx:${Math.cos(ang)*r}px;--dy:${Math.sin(ang)*r}px;animation-duration:${kind==='tink'?.35:.9}s`;st.appendChild(p);setTimeout(()=>p.remove(),950)}}
+    p.style.cssText=`left:${cx}px;top:${cy+(kind==='boom'?Math.random()*sw.height*.6:0)}px;width:${z}px;height:${z}px;background:${col[i%col.length]};--dx:${Math.cos(ang)*r}px;--dy:${Math.sin(ang)*r}px;animation-duration:${kind==='tink'?.25:.55}s`;st.appendChild(p);setTimeout(()=>p.remove(),600)}}
 function doForge(){
   if(forging)return;const l=RPG.sw;if(l>=MAXSW)return;const c=costOf(l),g=gold();
-  if(g<c){const b=$('fggo');repop(b,'nope');sfx('uncheck');toast(`골드가 ${fmtG(c-g)}G 부족해요. 슬라임을 더 잡아 보세요`,2200);return}
+  if(g<c){const b=$('fggo');repop(b,'nope');sfx('uncheck');toast(`골드 부족 · ${fmtG(c-g)}G 더 필요`,1800);return}
   forging=true;RPG.spent+=c;$('fgg').textContent=fmtG(gold())+' G';
   const go=$('fggo'),sw=$('fgsw'),res=$('fgres');go.disabled=true;$('fgsell').disabled=true;res.className='fgres';res.textContent='';
-  const hits=[0,420,840];hits.forEach((t,i)=>setTimeout(()=>{repop(sw,'tink');fgFx('tink');sfx('tink')},t+(RM.matches?0:0)));
+  repop(sw,'tink');fgFx('tink');sfx('tink');
   setTimeout(()=>{
     const ok=Math.random()*100<RATE[l];let to=l,r='ok';
     if(ok){to=l+1}else{const f=failOf(l);if(f==='stay'){to=l;r='fail'}else if(f==='down'){to=l-1;r='fail'}else{const p=f==='risk1'?.25:.4;if(Math.random()<p){to=0;r='boom'}else{to=l-1;r='fail'}}}
     RPG.sw=to;RPG.best=Math.max(RPG.best,to);RPG.log=[{f:l,to,r},...(RPG.log||[])].slice(0,20);saveRpg();
-    if(r==='ok'){sw.innerHTML=swordSVG(to);repop(sw,'up');fgFx('ok');sfx(to>=10?'level':'fanfare');res.textContent=`성공! +${to}`;res.className='fgres ok'}
-    else if(r==='boom'){repop(sw,'boom');fgFx('boom');sfx('bossdie');res.textContent='파괴...';res.className='fgres boom';setTimeout(()=>{sw.innerHTML=swordSVG(0);repop(sw,'up')},900)}
-    else{repop(sw,'shake');sfx('xmark');res.textContent=to<l?`실패 · +${to}로 하락`:'실패 · 그대로';res.className='fgres fail'}
-    setTimeout(()=>{forging=false;if($('forge').classList.contains('show')){const f=$('forge');const keep=res.textContent,kc=res.className;f.innerHTML=forgeHTML();bindForge();const nr=$('fgres');nr.textContent=keep;nr.className=kc}},r==='boom'?1500:1100);
-  },1250);
+    if(r==='ok'){sw.innerHTML=swordSVG(to);repop(sw,'up');fgFx('ok');sfx(to>=10?'level':'fanfare');res.textContent=`+${to}`;res.className='fgres ok'}
+    else if(r==='boom'){repop(sw,'boom');fgFx('boom');sfx('bossdie');res.textContent='파괴';res.className='fgres boom';setTimeout(()=>{sw.innerHTML=swordSVG(0);repop(sw,'up')},550)}
+    else{repop(sw,'shake');sfx('xmark');res.textContent=to<l?`실패 +${to}`:'실패';res.className='fgres fail'}
+    setTimeout(()=>{forging=false;if($('forge').classList.contains('show')){const f=$('forge');const keep=res.textContent,kc=res.className;f.innerHTML=forgeHTML();bindForge();const nr=$('fgres');nr.textContent=keep;nr.className=kc}},r==='boom'?700:350);
+  },300);
 }
 
 /* 처음 시작: 되고 싶은 나 */
@@ -951,8 +951,8 @@ $('obskip').addEventListener('click',()=>{sfx('tap');obDone=true;saveAcc();$('ob
 $('obf').addEventListener('submit',e=>{e.preventDefault();const v=$('obv').value.trim().replace(/^나는\s*/,'').replace(/\s*사람이다\.?$/,'');if(!v)return;
   idn=`나는 ${v} 사람이다`.slice(0,40);obDone=true;saveAcc();$('ob').classList.remove('show');sfx('theme');
   if(tab==='today')render(true);
-  if(!habits.length)setTimeout(()=>{toast('좋아요. 이제 그 사람이 매일 할 일을 하나 만들어 볼까요?',3000);openSheet(null)},450);
-  else toast('오늘 화면 맨 위에 보여 줄게요',2200)});
+  if(!habits.length)setTimeout(()=>{toast('첫 습관을 만들어 보세요',2200);openSheet(null)},450);
+  else toast('저장됨',1400)});
 
 /* 습관 만들기·편집 시트 */
 let shId=null;
@@ -964,7 +964,7 @@ function shSync(){
   sheet.querySelectorAll('#shgq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===(shg.value||'')));
   $('shdl').textContent=v===t?'오늘':v<t?Math.round((parse(t)-parse(v))/864e5)+'일 전':Math.round((parse(v)-parse(t))/864e5)+'일 뒤';
   const g=parseInt(shg.value,10);
-  $('shnote').innerHTML=`<b>${esc(fmtD(v))}</b>부터 기록해요. 그 전 날은 통계와 달력에 들어가지 않아요.<br>목표: 한 달에 <b>${g>=1&&g<=31?g+'일':'매일'}</b> ${g>=1&&g<=31?`(주 ${Math.round(g/4.3*10)/10}번 정도)`:''}`;
+  $('shnote').innerHTML=`<b>${esc(fmtD(v))}</b>부터 · 한 달 <b>${g>=1&&g<=31?g+'일':'매일'}</b>${g>=1&&g<=31?` (주 ${Math.round(g/4.3*10)/10}회)`:''}`;
   return qd;
 }
 function openSheet(h){
@@ -987,7 +987,7 @@ $('shf').addEventListener('submit',e=>{
   if(!h){h={id:nid()};habits.push(h)}
   h.name=name;h.start=start;{const p=$('shp').value.trim(),m=$('shm').value.trim();if(p)h.plan=p;else delete h.plan;if(m)h.mini=m;else delete h.mini;if($('shwl').getAttribute('aria-pressed')==='true')h.wl=true;else delete h.wl}if(g>=1&&g<=31)h.goal=g;else delete h.goal;
   /* 시작 날짜가 없던 기존 습관도 이번에 저장 */
-  putHabits();closeSheet();render(true);updXP();sfx('theme');toast(shId?'고쳤어요':'새 습관을 만들었어요');
+  putHabits();closeSheet();render(true);updXP();sfx('theme');toast(shId?'수정됨':'추가됨');
 });
 
 /* 달 정보 */
@@ -1015,7 +1015,7 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${stageHTML()}${idn?`<p class="idn">${esc(idn)}</p>`:''}
-  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 시작한 습관이 없어요.':'아직 습관이 없어요.'}</p><button data-act="new">새 습관 만들기</button></div>`}</div>
+  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(h.name)}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div>`}</div>
   <div class="row"><span>수면</span><div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span>${d.sleep==null?'':'<small>시간</small>'}</div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div></div>
   <div class="row"><span>기분</span><div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div></div>
   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
@@ -1058,7 +1058,7 @@ function rMonth(){
   <div class="p s-all"><h2><span>목표 대비 진행</span></h2><table class="all"><tr><th>항목</th><th>완료</th><th>남음</th><th>%</th><th></th></tr>
    ${stat.map(s=>`<tr><td class="nm">${esc(s.h.name)}</td><td>${s.c}</td><td class="lf">${s.l}</td><td>${s.p}%</td><td class="bb"><i><b class="${s.p>=100?'full':''}" style="width:${s.p}%"></b></i></td></tr>`).join('')}</table></div>
   <div class="s-two two"><div class="p"><h2><span>수면</span><span class="sub">시간</span></h2><svg class="chart" id="cs"></svg></div>
-  <div class="p"><h2><span>기분</span><span class="seg">${[['day','날짜'],['sleep','수면'],['rate','달성률']].map(([v,l])=>`<button data-act="mx" data-v="${v}" aria-pressed="${moodX===v}">${l}</button>`).join('')}</span></h2><svg class="chart" id="cm"></svg><p class="sub" style="margin:8px 0 0">점이 진할수록 그날 달성률이 높아요.</p></div></div>
+  <div class="p"><h2><span>기분</span><span class="seg">${[['day','날짜'],['sleep','수면'],['rate','달성률']].map(([v,l])=>`<button data-act="mx" data-v="${v}" aria-pressed="${moodX===v}">${l}</button>`).join('')}</span></h2><svg class="chart" id="cm"></svg><p class="sub" style="margin:8px 0 0">진할수록 달성률 높음</p></div></div>
   </div></div>`;
 }
 /* 부드러운 곡선 (단조 3차 보간: 점을 지나되 위아래로 튀지 않음) */
@@ -1086,7 +1086,7 @@ function line(svg,vals,min,max,ticks,fill){
     return (fill&&s.length>1?`<path class="fl" d="${d} L${s[s.length-1][0]},${y(min)} L${s[0][0]},${y(min)} Z" style="fill:var(--accd)"/>`:'')+`<path class="ln" pathLength="1" d="${d}" fill="none" style="stroke:${fill?'var(--acc)':'var(--ink)'}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`}).join('');
   const dots=fill?'':vals.map((v,i)=>v==null?'':`<rect class="dt" style="--j:${i};fill:var(--acc)" x="${x(i)-3}" y="${y(v)-3}" width="6" height="6"/>`).join('');
   svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.classList.toggle('anim',animCharts);
-  svg.innerHTML=g+paths+dots+(vals.every(v=>v==null)?`<text x="${W/2}" y="${Ht/2}" text-anchor="middle" fill="#55524c" font-size="13" style="font-family:Pretendard Variable,Pretendard,sans-serif">아직 기록이 없어요</text>`:'');
+  svg.innerHTML=g+paths+dots+(vals.every(v=>v==null)?`<text x="${W/2}" y="${Ht/2}" text-anchor="middle" fill="#55524c" font-size="13" style="font-family:Pretendard Variable,Pretendard,sans-serif">기록 없음</text>`:'');
 }
 function drawCharts(){
   if(tab!=='month')return;
@@ -1109,7 +1109,7 @@ function scatter(svg,ks){
   const dots=pts.map(p=>{const kk=p.x+'_'+p.y,n=seen[kk]=(seen[kk]||0)+1,ox=(n-1)%3*5-((n-1)%3?2.5:0),oy=Math.floor((n-1)/3)*-5;const mix=Math.round(28+p.r*72);
     return `<rect class="dt" style="--j:${p.j};fill:color-mix(in srgb,var(--acc) ${mix}%,#000)" x="${x(p.x)-4+ox}" y="${y(p.y)-4+oy}" width="8" height="8"/>`}).join('');
   svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.classList.toggle('anim',animCharts);
-  svg.innerHTML=g+dots+(pts.length?'':`<text x="${W/2}" y="${Ht/2}" text-anchor="middle" fill="#55524c" font-size="13" style="font-family:Pretendard Variable,Pretendard,sans-serif">아직 기분 기록이 없어요</text>`);
+  svg.innerHTML=g+dots+(pts.length?'':`<text x="${W/2}" y="${Ht/2}" text-anchor="middle" fill="#55524c" font-size="13" style="font-family:Pretendard Variable,Pretendard,sans-serif">기록 없음</text>`);
 }
 const ro=new ResizeObserver(()=>drawCharts());
 
@@ -1122,7 +1122,7 @@ function rWeek(){
     return `<div class="col"><h3 class="${k===I.tk?'t':''}">${WD[dt.getDay()]}요일</h3><span class="sub">${pad(dt.getMonth()+1)}.${pad(dt.getDate())}</span>
     <div class="rg">${ring(H?c/H:0,104,11)}</div>
     <div class="tk">할 일</div>
-    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}${isAuto(k,h.id)?' au':''}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(h.name)}</span></button>`}).join('')||'<p class="note">시작한 습관이 없는 날이에요.</p>'}</div>
+    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}${isAuto(k,h.id)?' au':''}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(h.name)}</span></button>`}).join('')||'<p class="note">습관 없음</p>'}</div>
     <div class="ft"><span>완료</span><b class="fc">${c}</b></div><div class="ft2"><span>못 함</span><b class="fn">${H-c}</b></div></div>`}).join('');
   return `<div class="w wide">${monNav()}
   <div class="wks">${I.weeks.map((w,i)=>`<button data-act="wk" data-i="${i}" aria-pressed="${i===wk}">W${i+1}</button>`).join('')}</div>
@@ -1154,10 +1154,10 @@ function rYear(){
    <div><span class="n" data-to="${rec.length}" data-suf="">${rec.length}</span><small>기록한 날</small></div>
    <div><span class="n" data-to="${perfect}" data-suf="">${perfect}</span><small>전부 해낸 날</small></div>
    <div><span class="n" data-to="${best}" data-suf="일">${best}일</span><small>최장 연속 기록</small></div></div>
-   <p class="sub" style="margin:8px 0 0">평균은 기록한 날 기준이에요.</p></div>
+   <p class="sub" style="margin:8px 0 0">기록한 날 기준</p></div>
   <div class="p full"><h2><span>경험치</span><span class="sub">올해 +${ks.reduce((a,k)=>a+dayXP(k),0)} XP</span></h2>${(()=>{const t=totalXP(),L=lvOf(t);return `<div class="xpg"><span class="n lv">Lv ${L.l}</span><div><span class="sub">다음 레벨까지 ${L.need-L.cur} XP</span><i><u style="width:${L.cur/L.need*100}%"></u></i><span class="sub">총 <b class="n" style="color:var(--ink)" data-to="${t}" data-suf=" XP">${t} XP</b></span></div></div>`})()}
    <div class="rules"><div><b>+10</b>항목 하나 체크</div><div><b>+50</b>하루 전부 완료</div><div><b>+5</b>수면 기록</div><div><b>+5</b>기분 기록</div></div></div>
-  <div class="p full"><h2><span>1년 기록</span><span class="sub">날짜를 누르면 그날로, 달 이름을 누르면 그달로</span></h2>
+  <div class="p full"><h2><span>1년 기록</span></h2>
    <div class="cal12">${[...Array(12)].map((_,m)=>{
      const first=new Date(yr,m,1),nd=new Date(yr,m+1,0).getDate(),o=(first.getDay()+6)%7;
      const mk=ks.filter(k=>parse(k).getMonth()===m&&parse(k)<=now&&has(k));
@@ -1165,7 +1165,7 @@ function rYear(){
      const cells='<span></span>'.repeat(o)+[...Array(nd)].map((_,i)=>{const k=key(new Date(yr,m,i+1)),dt=i+1;return `<button class="${lvl(k)}${k===tk?' tday':''}" style="--j:${m*3+Math.floor((i+o)/7)}" data-act="goday" data-k="${k}" aria-label="${m+1}월 ${dt}일 ${has(k)?Math.round(rate(k)*100)+'%':'기록 없음'}">${dt}</button>`}).join('');
      return `<div class="mc${m===cm?' now':''}"><button class="mt" data-act="gomon" data-m="${m}"><b>${m+1}월</b><span class="n">${mp==null?'':mp+'%'}</span></button><div class="wdh"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="mg">${cells}</div></div>`}).join('')}</div>
    <div class="lg">0%<i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i>100%</div></div>
-  <div class="p"><h2><span>월별 평균 달성률</span><span class="sub">누르면 그달 보기</span></h2>
+  <div class="p"><h2><span>월별 평균 달성률</span></h2>
    <div class="ym">${months.map(o=>`<button class="${o.m===cm?'cur':''}" data-act="gomon" data-m="${o.m}"><em>${o.p==null?'':o.p}</em><i style="height:${o.p==null?2:Math.max(2,o.p*1.15)}px;--j:${o.m}"></i>${o.m+1}</button>`).join('')}</div></div>
   <div class="p"><h2><span>월별 평균 수면</span><span class="sub">시간</span></h2>
    <div class="ys">${months.map(o=>`<div><b>${o.s??'–'}</b>${o.m+1}월</div>`).join('')}</div>
@@ -1179,29 +1179,29 @@ function rYear(){
 /* ---------- 항목 ---------- */
 function rEdit(){
   return `<div class="w"><div class="mh"><b>내 습관</b></div>
-  <button class="addb" data-act="new"><span>새 습관 만들기</span><b>+</b></button>
-  <div class="hl2">${habits.map((h,i)=>`<div class="ed2"><button class="nm" data-act="edit" data-h="${esc(h.id)}"><b>${esc(h.name)}</b><small>${fmtD(hStart(h))}부터 · 한 달 ${h.goal?h.goal+'일':'매일'}${h.wl?' · 운동로그 연결':''}${h.plan?' · '+esc(h.plan):''}${streak(h)>=2?' · 연속 '+streak(h)+'일':''}</small></button><button data-act="up" data-i="${i}" aria-label="위로">↑</button><button data-act="dn" data-i="${i}" aria-label="아래로">↓</button><button class="del" data-act="del" data-i="${i}">삭제</button></div>`).join('')||'<p class="note">아직 습관이 없어요.</p>'}</div>
-  <details class="psy"><summary>이 앱에 들어간 습관 전략</summary>
-   <div><b>언제·어디서 정하기</b>‘저녁 먹고 바로, 내 방에서’처럼 구체적으로 정해 두면, 그 상황이 오면 저절로 떠올라요. (실행 의도)</div>
-   <div><b>최소 버전</b>힘든 날엔 아주 작게라도 해요. 하는 양보다 매일 끊기지 않는 게 습관을 만들어요. (2분 규칙)</div>
-   <div><b>두 번 연속 놓치지 않기</b>하루 놓치는 건 괜찮아요. 연속 기록은 이틀 연속 놓쳐야 끊기고, 놓친 다음 날엔 최소 버전을 알려 줘요.</div>
-   <div><b>되고 싶은 나</b>‘운동한다’보다 ‘나는 운동하는 사람이다’라고 생각할 때 더 오래가요. (정체성 기반 습관)</div>
-   <div><b>가끔 오는 보너스</b>체크할 때 가끔 추가 경험치가 나와요. 예상 못 한 보상이 동기를 오래 붙잡아 줘요. (가변 보상)</div>
-   <div><b>새 출발</b>월요일, 매달 1일, 오랜만에 돌아온 날엔 다시 시작하기 좋다고 알려 줘요. (새 출발 효과)</div>
+  <button class="addb" data-act="new"><span>습관 추가</span><b>+</b></button>
+  <div class="hl2">${habits.map((h,i)=>`<div class="ed2"><button class="nm" data-act="edit" data-h="${esc(h.id)}"><b>${esc(h.name)}</b><small>${fmtD(hStart(h))}부터 · 한 달 ${h.goal?h.goal+'일':'매일'}${h.wl?' · 운동로그 연결':''}${h.plan?' · '+esc(h.plan):''}${streak(h)>=2?' · 연속 '+streak(h)+'일':''}</small></button><button data-act="up" data-i="${i}" aria-label="위로">↑</button><button data-act="dn" data-i="${i}" aria-label="아래로">↓</button><button class="del" data-act="del" data-i="${i}">삭제</button></div>`).join('')||'<p class="note">습관 없음</p>'}</div>
+  <details class="psy"><summary>습관 팁</summary>
+   <div><b>언제·어디서</b>‘저녁 먹고 바로, 내 방에서’처럼 정해 두기</div>
+   <div><b>최소 버전</b>힘든 날은 푸쉬업 1개라도</div>
+   <div><b>이틀 연속은 안 놓치기</b>하루 쉬어도 연속 기록은 안 끊김</div>
+   <div><b>되고 싶은 나</b>‘나는 운동하는 사람이다’</div>
+   <div><b>보너스</b>가끔 경험치 +15</div>
+   <div><b>새 출발</b>월요일·1일엔 다시 시작</div>
   </details>
-  <p class="note">습관 이름을 누르면 이름, 시작 날짜, 목표를 고칠 수 있어요. 시작 날짜 전의 날은 통계에 들어가지 않아요.</p>
-  <p class="lbl" style="margin-top:28px"><span>되고 싶은 나</span><span>오늘 화면에 보여요</span></p>
+  <p class="note">이름을 눌러 수정</p>
+  <p class="lbl" style="margin-top:28px"><span>되고 싶은 나</span></p>
   <input class="idin" id="idn" maxlength="40" value="${esc(idn)}" placeholder="예: 나는 매일 몸을 단련하는 사람이다">
   <p class="lbl" style="margin-top:28px"><span>효과음</span></p>
-  <button class="tg" data-act="snd" aria-pressed="${soundOn}"><span>체크, 탭 전환, 축하 효과음</span><i><b></b></i><em>${soundOn?'켬':'끔'}</em></button>
-  <p class="lbl" style="margin-top:28px"><span>테마 색</span><span>체크, 그래프, 링에 쓰여요</span></p>
+  <button class="tg" data-act="snd" aria-pressed="${soundOn}"><span>효과음</span><i><b></b></i><em>${soundOn?'켬':'끔'}</em></button>
+  <p class="lbl" style="margin-top:28px"><span>테마 색</span></p>
   <div class="sw">${THEMES.map(([n,c])=>`<button data-act="acc" data-c="${c}" aria-pressed="${acc===c}" aria-label="${n}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}</div>
   <label class="cust"><span>직접 고르기</span><input type="color" id="accin" value="${acc}"><b>${acc.toUpperCase()}</b></label>
   <div class="prev"><i class="box" style="background:var(--acc);border-color:var(--acc)">${CHECK}</i><span>미리보기</span><em class="n">72%</em><u><b style="width:72%"></b></u></div>
   <button class="plain" data-act="copy">기록 전체 복사</button>
-  <details class="psy"><summary>기록 가져오기</summary><div>다른 곳에서 '기록 전체 복사'로 복사한 내용을 붙여넣으면 습관과 기록을 합쳐요. 같은 날짜는 더 최근에 고친 기록이 남아요.<textarea id="imp" class="imp" placeholder="여기에 붙여넣기"></textarea><button class="plain" data-act="imp" style="margin-top:8px">가져오기</button></div></details>
+  <details class="psy"><summary>기록 가져오기</summary><div>'기록 전체 복사'한 내용을 붙여넣기<textarea id="imp" class="imp" placeholder="여기에 붙여넣기"></textarea><button class="plain" data-act="imp" style="margin-top:8px">가져오기</button></div></details>
   ${window.FB_MODE?`<button class="plain" data-act="logout">로그아웃${window.FB_USER&&window.FB_USER.email?' · '+esc(window.FB_USER.email):''}</button>`:''}
-  <p class="note">기록은 구글 계정에 저장돼서 다른 기기에서 열어도 그대로 보이고, 나만 볼 수 있어요. 지금 상태: ${esc(sync.textContent)}</p><p class="mby">made by @bbi2ne</p></div>`;
+  <p class="note">동기화 · ${esc(sync.textContent)}</p><p class="mby">made by @bbi2ne</p></div>`;
 }
 
 function render(anim){
@@ -1237,7 +1237,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 const rerender=()=>render();
 /* 한 번 탭 = 체크 켜고 끄기, 빠르게 두 번 탭 = X */
 function doAct(a,b0,mode){
-  {const kk=b0.dataset.k||cur;if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 기록으로 자동 체크됐어요 · ${w.n}세트`,2200);sfx('tap');return}}
+  {const kk=b0.dataset.k||cur;if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 · ${w.n}세트`,1600);sfx('tap');return}}
   const sel=`[data-act="${a}"][data-h="${CSS.escape(b0.dataset.h)}"]`+(b0.dataset.k?`[data-k="${b0.dataset.k}"]`:'');
   const fb=()=>b0.isConnected?b0:(view.querySelector(sel)||b0);
   if(a==='tog'){const b=fb();const d0=doneN(cur);
@@ -1281,7 +1281,7 @@ view.addEventListener('click',e=>{
   if(a==='mp'||a==='mn'){sfx('tap');let[y,m]=mon;m+=a==='mp'?-1:1;if(m<0){m=11;y--}if(m>11){m=0;y++}mon=[y,m];wk=null;view.innerHTML='';render(true);return}
   if(a==='wk'){sfx('tap');wk=+b.dataset.i;view.innerHTML='';render(true);return}
   if(a==='up'||a==='dn'){sfx('tap');const i=+b.dataset.i,j=a==='up'?i-1:i+1;if(j<0||j>=habits.length)return;[habits[i],habits[j]]=[habits[j],habits[i]];putHabits();render();return}
-  if(a==='del'){const i=+b.dataset.i;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='확인';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제'}},2500);return}sfx('del');habits.splice(i,1);putHabits();updXP();render();toast('삭제했어요');return}
+  if(a==='del'){const i=+b.dataset.i;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='확인';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제'}},2500);return}sfx('del');habits.splice(i,1);putHabits();updXP();render();toast('삭제됨');return}
   if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('trk1snd',soundOn?'1':'0')}catch(e){}b.setAttribute('aria-pressed',soundOn);b.querySelector('em').textContent=soundOn?'켬':'끔';sfx('tap');return}
   if(a==='forge'){sfx('tap');openForge();return}
   if(a==='new'){sfx('tap');openSheet(null);return}
@@ -1289,16 +1289,16 @@ view.addEventListener('click',e=>{
   if(a==='acc'){applyAcc(b.dataset.c);saveAcc();sfx('theme');view.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));repop(b.querySelector('i'));const ci=$('accin');if(ci){ci.value=acc;ci.nextElementSibling.textContent=acc.toUpperCase()}return}
   if(a==='logout'){if(window.fbLogout)window.fbLogout();return}
   if(a==='imp'){
-    let o;try{o=JSON.parse($('imp').value)}catch(e){toast('붙여넣은 내용을 읽지 못했어요');return}
-    if(!o||!Array.isArray(o.habits)||typeof o.days!=='object'){toast('기록 형식이 아니에요');return}
+    let o;try{o=JSON.parse($('imp').value)}catch(e){toast('읽을 수 없는 내용');return}
+    if(!o||!Array.isArray(o.habits)||typeof o.days!=='object'){toast('형식 오류');return}
     const ok=/^\d{4}-\d{2}-\d{2}$/;let nh=0,nd=0;
     o.habits.forEach(x=>{if(!x||!x.id||!x.name)return;const h={id:String(x.id),name:String(x.name).slice(0,24)};
       if(typeof x.goal==='number')h.goal=x.goal;if(typeof x.start==='string'&&ok.test(x.start))h.start=x.start;if(typeof x.plan==='string'&&x.plan)h.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)h.mini=x.mini.slice(0,30);if(x.wl===true)h.wl=true;
       const i=habits.findIndex(y=>y.id===h.id);if(i<0)habits.push(h);else habits[i]=h;nh++});
     for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
       if(!days[k]||(d.t||0)>=(days[k].t||0)){days[k]=d;nd++;if(db)db.doc(base+'/d-'+k).set(d).catch(()=>{})}}
-    frC=undefined;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh}개, ${nd}일 기록을 가져왔어요`,2600);return}
-  if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({habits,days},null,1)).then(()=>toast('복사했어요'),()=>toast('복사가 막혀 있어요'));return}
+    frC=undefined;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh} · 기록 ${nd}일`,2000);return}
+  if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({habits,days},null,1)).then(()=>toast('복사됨'),()=>toast('복사 실패'));return}
 });
 view.addEventListener('input',e=>{
   const t=e.target;
@@ -1311,14 +1311,14 @@ view.addEventListener('input',e=>{
 
 view.addEventListener('submit',e=>{
   e.preventDefault();const i=$('addi'),v=i.value.trim();if(!v)return;
-  sfx('check');habits.push({id:nid(),name:v});putHabits();updXP();render();$('addi').focus();toast('추가했어요');
+  sfx('check');habits.push({id:nid(),name:v});putHabits();updXP();render();$('addi').focus();toast('추가됨');
 });
 
 render(true);updXP();
 /* 새 출발 효과: 월요일·1일·오랜만에 온 날, 하루 한 번 */
 setTimeout(()=>{try{const t=todayK(),dd=new Date();if(localStorage.getItem('trk1fs')===t||!habits.length)return;
   let gap=0;for(let i=1;i<=7;i++){const k=key(new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()-i));if(days[k]&&days[k].done&&days[k].done.length)break;gap++}
-  const m=dd.getDate()===1?'새로운 한 달의 시작이에요. 오늘 첫 체크부터 해 볼까요?':dd.getDay()===1?'새로운 한 주의 시작이에요. 가볍게 첫 체크를 해 볼까요?':gap>=3&&firstRecK()?'다시 시작하기 좋은 날이에요. 오늘 하나만 해도 충분해요.':'';
+  const m=dd.getDate()===1?'새 달 시작':dd.getDay()===1?'새 주 시작':gap>=3&&firstRecK()?'오늘 하나만 해도 충분':'';
   if(m){localStorage.setItem('trk1fs',t);toast(m,4200)}}catch(e){}},1400);
 sync.textContent='이 기기에만 저장';
 

@@ -517,6 +517,14 @@ svg text{font-family:var(--num)}
 .fggo[data-poor]{opacity:.45}
 .fggo:disabled{opacity:.5}
 .fggo.nope{animation:hit .4s}
+.prot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;margin-bottom:4px}
+.prot #fgbuy{height:48px;padding:0 14px;background:var(--pan);color:#e8c35a;font-size:14px;font-weight:700}
+.prot #fgbuy.nope{animation:hit .4s}
+.prot .tg{height:48px;font-size:14px}
+.prot .tg b.n{color:#4cc3ff}
+#fgpc.pop{display:inline-block;animation:pop .4s}
+.protn{margin:0 0 10px;font-size:12px;color:var(--mute);text-align:center}
+.fgres.prot{color:#4cc3ff}
 .fgrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--mute)}
 .fgrow button{height:46px;padding:0 16px;background:var(--pan);color:#e8c35a;font-weight:700;font-size:14px}
 .fgrow button:disabled{color:var(--dim)}
@@ -536,6 +544,7 @@ svg text{font-family:var(--num)}
 .empty2{font-size:13px;color:var(--dim);background:var(--pan);padding:14px;margin:0}
 .fglog{margin-top:16px;display:grid;gap:2px}
 .fglog div{display:flex;justify-content:space-between;background:var(--pan);padding:9px 12px;font-size:13px;color:var(--mute)}
+.fglog .prot b{color:#4cc3ff}
 .fglog .ok b{color:#ffe14d}.fglog .boom b{color:#ff4d4d}.fglog .sell b{color:#e8c35a}
 .fglog p{color:var(--dim);font-size:13px;margin:4px 0}
 .ob{position:fixed;inset:0;z-index:16;background:#000;display:none;overflow-y:auto}
@@ -989,7 +998,8 @@ const costOf=l=>Math.round(20*Math.pow(1.25,l)/10)*10;
 const SELL=[0,0,0,70,130,220,380,660,1180,2210,4260,9570,24000,68000,233000,1008000,6219000,59438000,796972000,15261918000,493269459000];
 const sellOf=l=>SELL[l]||0;
 const failOf=l=>l<5?'stay':l<10?'down':l<15?'risk1':'risk2';
-let RPG={sw:0,best:0,spent:0,sold:0,log:[],inv:[],t:0};
+let RPG={sw:0,best:0,spent:0,sold:0,log:[],inv:[],prot:0,useProt:true,t:0};
+const PROT_COST=50;
 const INVMAX=8;
 const cleanInv=a=>Array.isArray(a)?a.filter(x=>x&&typeof x.lv==='number').slice(0,INVMAX).map(x=>({id:String(x.id||Math.random().toString(36).slice(2,8)),lv:Math.max(0,Math.min(20,x.lv|0))})):[];
 try{const r=JSON.parse(localStorage.getItem('trk1rpg')||'null');if(r&&typeof r.sw==='number'){RPG={...RPG,...r};RPG.inv=cleanInv(r.inv)}}catch(e){}
@@ -1006,11 +1016,13 @@ function forgeHTML(){
   <div class="fgst" id="fgst" style="--tc:${t[2]}"><div class="aura">${l>=6?[...Array(l>=15?14:l>=10?10:6)].map((_,i)=>`<i style="left:${8+((i*37)%84)}%;animation-delay:${(i*0.37)%2.6}s"></i>`).join(''):''}</div><div class="fgsw" id="fgsw">${swordSVG(l)}</div><div class="fgres" id="fgres"></div></div>
   <p class="fgname"><b class="n" style="color:${t[2]}">+${l}</b> ${t[1]}</p>
   ${l>=MAXSW?'<p class="fginfo">최대 강화</p>':`<p class="fginfo">다음 +${l+1} · 성공률 <b>${r}%</b><br>${fl}</p>
+  <div class="prot"><button type="button" id="fgbuy">보호권 구매 <b class="n">${PROT_COST}G</b></button><button type="button" class="tg" id="fguse" aria-pressed="${RPG.useProt}"><span>보호권 사용 <b class="n" id="fgpc">${RPG.prot}</b>개</span><i><b></b></i></button></div>
+  <p class="protn">${l>=10?'파괴될 때 1개 소모 · -1로 버팀':'파괴 위험은 +10부터'}</p>
   <button type="button" class="fggo" id="fggo"${g<c?' data-poor="1"':''}>강화하기 <span class="n">${fmtG(c)}G</span></button>`}
   <div class="fgrow"><button type="button" id="fgsell"${sp?'':' disabled'}>${sp?`판매 +${fmtG(sp)}G`:'판매 불가'}</button><button type="button" id="fgkeep"${l>=1&&RPG.inv.length<INVMAX?'':' disabled'}>${RPG.inv.length>=INVMAX?'보관함 가득':'보관'}</button><span>최고 <b class="n">+${RPG.best}</b></span></div>
   <p class="lbl" style="margin:22px 0 8px"><span>보관함</span><span class="n">${RPG.inv.length} / ${INVMAX}</span></p>
   <div class="inv">${RPG.inv.length?[...RPG.inv].sort((a,b)=>b.lv-a.lv).map(x=>{const tt=tierOf(x.lv);return `<div class="it"><i class="ic">${swordSVG(x.lv)}</i><span><b class="n" style="color:${tt[2]}">+${x.lv}</b> ${tt[1]}</span><button type="button" data-inv="eq" data-id="${esc(x.id)}">장착</button><button type="button" data-inv="sell" data-id="${esc(x.id)}"${sellOf(x.lv)?'':' disabled'}>${sellOf(x.lv)?fmtG(sellOf(x.lv))+'G':'-'}</button></div>`}).join(''):'<p class="empty2">비어 있음 · 강화한 검을 보관하고 새 검으로 다시 도전</p>'}</div>
-  <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매'}[x.r]}</b></div>`).join('')||'<p>기록 없음</p>'}</div>
+  <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매',prot:'보호'}[x.r]}</b></div>`).join('')||'<p>기록 없음</p>'}</div>
   <p class="note">슬라임 10G · 웨이브 클리어 +30G</p>
   </div>`;
 }
@@ -1020,6 +1032,9 @@ function closeForge(){if(forging)return;$('forge').classList.remove('show');if(t
 function bindForge(){
   $('fgx').onclick=()=>{sfx('tap');closeForge()};
   const go=$('fggo');if(go)go.onclick=doForge;
+  const bb=$('fgbuy');if(bb)bb.onclick=()=>{if(forging)return;if(gold()<PROT_COST){repop(bb,'nope');sfx('uncheck');toast(`골드 부족 · ${fmtG(PROT_COST-gold())}G 더 필요`,1600);return}
+    RPG.spent+=PROT_COST;RPG.prot++;saveRpg();sfx('coin');$('fgpc').textContent=RPG.prot;repop($('fgpc'),'pop');$('fgg').textContent=fmtG(gold())+' G'};
+  const ub=$('fguse');if(ub)ub.onclick=()=>{if(forging)return;RPG.useProt=!RPG.useProt;ub.setAttribute('aria-pressed',RPG.useProt);saveRpg();sfx('tap')};
   const kb=$('fgkeep');if(kb&&!kb.disabled)kb.onclick=()=>{if(forging)return;RPG.inv.push({id:Date.now().toString(36),lv:RPG.sw});RPG.sw=0;saveRpg();sfx('coin');toast('보관됨 · 새 검 +0');openForge()};
   $('forge').querySelectorAll('[data-inv]').forEach(btn=>btn.onclick=()=>{if(forging)return;const it=RPG.inv.find(x=>x.id===btn.dataset.id);if(!it)return;
     if(btn.dataset.inv==='eq'){const cur=RPG.sw;RPG.sw=it.lv;if(cur>0)it.lv=cur;else RPG.inv=RPG.inv.filter(x=>x!==it);saveRpg();sfx('tink');toast(`+${RPG.sw} 장착`);openForge();return}
@@ -1040,10 +1055,11 @@ function doForge(){
   repop(sw,'tink');fgFx('tink');sfx('tink');
   setTimeout(()=>{
     const ok=Math.random()*100<RATE[l];let to=l,r='ok';
-    if(ok){to=l+1}else{const f=failOf(l);if(f==='stay'){to=l;r='fail'}else if(f==='down'){to=l-1;r='fail'}else{const p=f==='risk1'?.25:.4;if(Math.random()<p){to=0;r='boom'}else{to=l-1;r='fail'}}}
+    if(ok){to=l+1}else{const f=failOf(l);if(f==='stay'){to=l;r='fail'}else if(f==='down'){to=l-1;r='fail'}else{const p=f==='risk1'?.25:.4;if(Math.random()<p){if(RPG.useProt&&RPG.prot>0){RPG.prot--;to=l-1;r='prot'}else{to=0;r='boom'}}else{to=l-1;r='fail'}}}
     RPG.sw=to;RPG.best=Math.max(RPG.best,to);RPG.log=[{f:l,to,r},...(RPG.log||[])].slice(0,20);saveRpg();
     if(r==='ok'){sw.innerHTML=swordSVG(to);repop(sw,'up');fgFx('ok');sfx(to>=10?'level':'fanfare');res.textContent=`+${to}`;res.className='fgres ok'}
     else if(r==='boom'){repop(sw,'boom');fgFx('boom');sfx('bossdie');res.textContent='파괴';res.className='fgres boom';setTimeout(()=>{sw.innerHTML=swordSVG(0);repop(sw,'up')},550)}
+    else if(r==='prot'){repop(sw,'shake');fgFx('tink');sfx('tink');res.textContent=`보호권 사용 · +${to}`;res.className='fgres fail prot'}
     else{repop(sw,'shake');sfx('xmark');res.textContent=to<l?`실패 +${to}`:'실패';res.className='fgres fail'}
     setTimeout(()=>{forging=false;if($('forge').classList.contains('show')){const f=$('forge');const keep=res.textContent,kc=res.className;f.innerHTML=forgeHTML();bindForge();const nr=$('fgres');nr.textContent=keep;nr.className=kc}},r==='boom'?700:350);
   },300);
@@ -1454,7 +1470,7 @@ sync.textContent='이 기기에만 저장';
       snap.docs.forEach(s=>{
         const sid=s.id,v=s.data();if(!v)return;
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;return o});habitsKnown=true}}
-        else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
+        else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
         else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });

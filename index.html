@@ -991,11 +991,11 @@ function updStage(d0,d1){busyUntil=performance.now()+1900;
 const SWD=[".....B.....", "....BBB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BLB....", "....BBB....", "GGGGGGGGGGG", ".GGGGGGGGG.", "....HHH....", "....HHH....", "....HHH....", "....HHH....", "...PPPPP...", "....PPP...."];
 const TIERS=[[0,'녹슨 검','#8f8577'],[3,'강철 검','#dcdcdc'],[6,'푸른 검','#4cc3ff'],[10,'보랏빛 검','#b07cff'],[15,'불꽃 검','#ff7a2e'],[20,'전설의 검','#ffe14d']];
 const tierOf=l=>{let t=TIERS[0];for(const x of TIERS)if(l>=x[0])t=x;return t};
-const RATE=[100,95,90,85,80,75,70,60,50,45,40,35,30,25,20,15,10,7,5,3];
+const RATE=[100,100,95,90,85,80,75,65,55,50,45,40,35,30,25,20,15,10,7,5];
 const MAXSW=20;
 const costOf=l=>Math.round(20*Math.pow(1.25,l)/10)*10;
-/* 판매가: 그 단계까지 드는 평균 비용 × (0.9 ~ 3배). +3~4는 본전 근처라 무한 반복으로 골드를 벌 수 없고, 높을수록 크게 남음 */
-const SELL=[0,0,0,70,130,220,380,660,1180,2210,4260,9570,24000,68000,233000,1008000,6219000,59438000,796972000,15261918000,493269459000];
+/* 판매가: 보호권을 쓰면서 그 단계까지 올리는 평균 비용보다 15% 정도 높게. 보호권으로 위험이 없어져서 이보다 높으면 골드를 무한으로 찍어낼 수 있음 */
+const SELL=[0,0,0,60,100,200,300,440,650,950,1350,1910,2660,3710,5230,7470,11000,17000,28000,47000,80000];
 const sellOf=l=>SELL[l]||0;
 const failOf=l=>l<5?'stay':l<10?'down':l<15?'risk1':'risk2';
 let RPG={sw:0,best:0,spent:0,sold:0,log:[],inv:[],prot:0,useProt:true,t:0};
@@ -1017,7 +1017,7 @@ function forgeHTML(){
   <p class="fgname"><b class="n" style="color:${t[2]}">+${l}</b> ${t[1]}</p>
   ${l>=MAXSW?'<p class="fginfo">최대 강화</p>':`<p class="fginfo">다음 +${l+1} · 성공률 <b>${r}%</b><br>${fl}</p>
   <div class="prot"><button type="button" id="fgbuy">보호권 구매 <b class="n">${PROT_COST}G</b></button><button type="button" class="tg" id="fguse" aria-pressed="${RPG.useProt}"><span>보호권 사용 <b class="n" id="fgpc">${RPG.prot}</b>개</span><i><b></b></i></button></div>
-  <p class="protn">${l>=10?'파괴될 때 1개 소모 · -1로 버팀':'파괴 위험은 +10부터'}</p>
+  <p class="protn">${l>=5?'실패해도 하락·파괴 없이 유지 · 실패 시 1개 소모':'+5부터 실패 시 하락 · +4까지는 소모 안 됨'}</p>
   <button type="button" class="fggo" id="fggo"${g<c?' data-poor="1"':''}>강화하기 <span class="n">${fmtG(c)}G</span></button>`}
   <div class="fgrow"><button type="button" id="fgsell"${sp?'':' disabled'}>${sp?`판매 +${fmtG(sp)}G`:'판매 불가'}</button><button type="button" id="fgkeep"${l>=1&&RPG.inv.length<INVMAX?'':' disabled'}>${RPG.inv.length>=INVMAX?'보관함 가득':'보관'}</button><span>최고 <b class="n">+${RPG.best}</b></span></div>
   <p class="lbl" style="margin:22px 0 8px"><span>보관함</span><span class="n">${RPG.inv.length} / ${INVMAX}</span></p>
@@ -1055,11 +1055,11 @@ function doForge(){
   repop(sw,'tink');fgFx('tink');sfx('tink');
   setTimeout(()=>{
     const ok=Math.random()*100<RATE[l];let to=l,r='ok';
-    if(ok){to=l+1}else{const f=failOf(l);if(f==='stay'){to=l;r='fail'}else if(f==='down'){to=l-1;r='fail'}else{const p=f==='risk1'?.25:.4;if(Math.random()<p){if(RPG.useProt&&RPG.prot>0){RPG.prot--;to=l-1;r='prot'}else{to=0;r='boom'}}else{to=l-1;r='fail'}}}
+    if(ok){to=l+1}else{const f=failOf(l);if(f==='stay'){to=l;r='fail'}else{const p=f==='down'?0:f==='risk1'?.25:.4,boom=Math.random()<p;if(RPG.useProt&&RPG.prot>0){RPG.prot--;to=l;r='prot'}else if(boom){to=0;r='boom'}else{to=l-1;r='fail'}}}
     RPG.sw=to;RPG.best=Math.max(RPG.best,to);RPG.log=[{f:l,to,r},...(RPG.log||[])].slice(0,20);saveRpg();
     if(r==='ok'){sw.innerHTML=swordSVG(to);repop(sw,'up');fgFx('ok');sfx(to>=10?'level':'fanfare');res.textContent=`+${to}`;res.className='fgres ok'}
     else if(r==='boom'){repop(sw,'boom');fgFx('boom');sfx('bossdie');res.textContent='파괴';res.className='fgres boom';setTimeout(()=>{sw.innerHTML=swordSVG(0);repop(sw,'up')},550)}
-    else if(r==='prot'){repop(sw,'shake');fgFx('tink');sfx('tink');res.textContent=`보호권 사용 · +${to}`;res.className='fgres fail prot'}
+    else if(r==='prot'){repop(sw,'shake');fgFx('tink');sfx('tink');res.textContent=`실패 · 보호권으로 +${to} 유지`;res.className='fgres fail prot'}
     else{repop(sw,'shake');sfx('xmark');res.textContent=to<l?`실패 +${to}`:'실패';res.className='fgres fail'}
     setTimeout(()=>{forging=false;if($('forge').classList.contains('show')){const f=$('forge');const keep=res.textContent,kc=res.className;f.innerHTML=forgeHTML();bindForge();const nr=$('fgres');nr.textContent=keep;nr.className=kc}},r==='boom'?700:350);
   },300);

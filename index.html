@@ -97,16 +97,16 @@ window.FB_MODE=true;
 .td{height:100%;min-height:500px;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px;gap:10px}
 .dh{display:grid;grid-template-columns:36px minmax(0,1fr) 36px auto;align-items:center;flex:none}
 .dh>button{height:44px;font-size:22px;color:var(--mute)}
-.dh b{display:block;font-size:clamp(22px,6.4vw,30px);line-height:1.1}
+.dh b{display:block;font-size:clamp(22px,6.4vw,30px);line-height:1.1;white-space:nowrap}
 .dh small{color:var(--mute);font-size:13px}
 .dh .pc{text-align:right;padding-left:10px}
 .dh .pc .n{font-size:clamp(38px,11vw,52px);line-height:1}
 .dh .pc{perspective:320px;padding-right:12px}
-#tpct{display:inline-block;color:#fff;font-size:clamp(44px,13vw,62px);letter-spacing:-.04em;transform:rotateX(10deg) rotateY(-14deg);transform-origin:center center;
+#tpct{display:inline-block;color:#fff;font-size:clamp(44px,13vw,62px);line-height:1;letter-spacing:-.04em;transform:translateY(var(--dy,0)) rotateX(10deg) rotateY(-14deg);transform-origin:center center;
   text-shadow:1px 1px 0 color-mix(in srgb,var(--acc) 92%,#fff),2px 2px 0 var(--acc),3px 3px 0 color-mix(in srgb,var(--acc) 82%,#000),4px 4px 0 color-mix(in srgb,var(--acc) 70%,#000),5px 5px 0 color-mix(in srgb,var(--acc) 58%,#000),6px 6px 0 color-mix(in srgb,var(--acc) 46%,#000),7px 7px 0 color-mix(in srgb,var(--acc) 34%,#000),8px 8px 0 #000}
 #tpct small{font-size:.42em;margin-left:1px}
 #tpct.bump3{animation:b3 .55s cubic-bezier(.3,.7,.3,1.4)}
-@keyframes b3{0%{transform:rotateX(10deg) rotateY(-14deg)}35%{transform:rotateX(22deg) rotateY(-28deg) translateY(-4px) scale(1.1)}100%{transform:rotateX(10deg) rotateY(-14deg)}}
+@keyframes b3{0%{transform:translateY(var(--dy,0)) rotateX(10deg) rotateY(-14deg)}35%{transform:translateY(calc(var(--dy,0px) - 4px)) rotateX(22deg) rotateY(-28deg) scale(1.1)}100%{transform:translateY(var(--dy,0)) rotateX(10deg) rotateY(-14deg)}}
 #tpct.full{color:#fff8c2;text-shadow:1px 1px 0 #ffe14d,2px 2px 0 #ffd23f,3px 3px 0 #e8b800,4px 4px 0 #c99700,5px 5px 0 #a87a00,6px 6px 0 #845f00,7px 7px 0 #5e4300,8px 8px 0 #000}
 .dh .pc small{display:block}
 .stg{flex:none;background:var(--pan);padding:5px 10px 7px;position:relative;overflow-x:clip;overflow-y:visible;z-index:2}
@@ -1019,6 +1019,17 @@ function splat(el,big){
 let busyUntil=0,srT=null;
 function safeRender(){const now=performance.now();if(now<busyUntil){clearTimeout(srT);srT=setTimeout(safeRender,busyUntil-now+60);return}const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return;render()}
 function goldFx(el,n){const st=$('stg');if(!st||!el)return;const a=st.getBoundingClientRect(),b=el.getBoundingClientRect();const f=document.createElement('span');f.className='gfx n';f.textContent='+'+n+'G';f.style.cssText=`left:${b.left-a.left+b.width/2}px;top:${b.top-a.top-4}px`;st.appendChild(f);setTimeout(()=>f.remove(),1300);setTimeout(()=>{const g=$('stgg');if(g){g.textContent=fmtG(gold())+'G';repop(g,'pop')}},500)}
+/* 달성률 숫자: 보이는 숫자 높이(입체 두께 포함)를 왼쪽 날짜 묶음 높이와 맞추고 같은 선에 놓기 */
+let fitCv=null;
+function fitPct(){const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n||!blk)return;
+  const br=blk.getBoundingClientRect(),H=br.height,DEPTH=8;const fam=getComputedStyle(n).fontFamily,wt=getComputedStyle(n).fontWeight;
+  fitCv=fitCv||document.createElement('canvas');const c=fitCv.getContext('2d');c.font=`${wt} 100px ${fam}`;const m=c.measureText('0123456789%');
+  const asc=m.actualBoundingBoxAscent/100,desc=Math.max(0,m.actualBoundingBoxDescent/100);const fs=Math.max(32,Math.min(innerWidth*.16,84,(H-DEPTH)/(asc+desc)));
+  n.style.fontSize=fs+'px';n.style.setProperty('--dy','0px');n.style.animation='none';n.style.transform='none';
+  const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';n.appendChild(mk);const base=mk.getBoundingClientRect().top;mk.remove();
+  n.style.transform='';n.style.animation='';const glyphTop=base-asc*fs;
+  n.style.setProperty('--dy',(br.top-glyphTop)+'px')}
+addEventListener('resize',()=>{if(tab==='today')fitPct()});
 let killQ=null;
 function playKills(a,b){clearTimeout(killQ);let i=a;const step=()=>{const st=$('stg');if(!st||i>=b||st.dataset.day!==cur)return;GD=0;updStage(i,i+1);i++;killQ=setTimeout(step,1150)};killQ=setTimeout(step,250)}
 function updStage(d0,d1,sup){busyUntil=performance.now()+(sup?2600:1900);
@@ -1432,6 +1443,7 @@ function render(anim){
   const st=view.scrollTop,gs=$('gs')?.scrollLeft,ovs=$('ovs')?.scrollLeft,wd=$('wd')?.scrollLeft;
   view.innerHTML=tab==='today'?rToday():tab==='month'?rMonth():tab==='week'?rWeek():tab==='year'?rYear():rEdit();
   $('topw').classList.toggle('wide',tab!=='today'&&tab!=='edit');
+  if(tab==='today'){fitPct();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(tab==='today')fitPct()})}
   if(prevH!=null&&!anim&&tab==='today'){const nh=hitsOf(cur),ns=$('stg');if(ns&&nh>prevH){const t=document.createElement('div');t.innerHTML=stageHTML(prevH);if(t.firstElementChild){ns.replaceWith(t.firstElementChild);playKills(prevH,nh)}}}
   document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   view.scrollTop=st;

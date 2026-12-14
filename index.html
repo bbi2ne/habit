@@ -99,7 +99,7 @@ window.FB_MODE=true;
 .tabs button[aria-current=page]{color:var(--ink);border-top-color:var(--acc);font-weight:700}
 
 /* 오늘: 한 화면 */
-.td{height:100%;min-height:500px;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px;gap:10px}
+.td{height:100%;min-height:420px;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px;gap:10px}
 .dh{display:grid;grid-template-columns:36px minmax(0,1fr) 36px auto;align-items:center;flex:none}
 .dh>button{height:44px;font-size:22px;color:var(--mute)}
 .dh b{display:block;font-size:clamp(22px,6.4vw,30px);line-height:1.1;white-space:nowrap}
@@ -205,16 +205,18 @@ window.FB_MODE=true;
 .idn{margin:-4px 0 0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .bar{height:4px;background:var(--line);flex:none}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
-.hg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(48px,68px);align-content:start;gap:4px;overflow-y:auto}
+.hg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--rows,4),minmax(0,68px));align-content:start;gap:4px;overflow:hidden}
 .hg.paged{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .hg.paged::-webkit-scrollbar{display:none}
-.hpg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(48px,68px));align-content:start;gap:4px;padding-right:1px}
+.hpg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,68px));align-content:start;gap:4px;padding-right:1px;min-height:0;height:100%}
 .hdots{flex:none;display:flex;justify-content:center;align-items:center;gap:2px;margin-top:-4px}
 .hdots button{width:28px;height:22px;display:grid;place-items:center}
 .hdots i{display:block;width:16px;height:4px;background:#2a2a2a;transition:background-color .2s,width .2s}
 .hdots button[aria-current=true] i{background:var(--acc);width:24px}
 .hdots span{font-size:11px;color:var(--mute);margin-left:6px;min-width:3em}
-.h{position:relative;display:flex;align-items:center;gap:10px;padding:6px 12px;text-align:left;background:var(--pan);overflow:visible}
+.h{position:relative;display:flex;align-items:center;gap:10px;padding:4px 12px;text-align:left;background:var(--pan);overflow:visible;min-height:0;container-type:size}
+@container (max-height:46px){.h .hsub{display:none}}
+@container (max-height:34px){.h>span{font-size:13px}.h>.box{width:18px;height:18px}}
 .h span{flex:1;font-size:15px;line-height:1.25}
 .h.on{background:color-mix(in srgb,var(--acc) 10%,#0e0e0e)}
 .h.on span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:2px}
@@ -558,6 +560,8 @@ svg text{font-family:var(--num)}
 .fgres.ok{color:#ffe14d}.fgres.fail{color:var(--mute)}.fgres.boom{color:#ff4d4d}
 .fgname{text-align:center;font-size:20px;font-weight:700;margin:16px 0 6px}
 .fgname b{font-size:30px;margin-right:4px}
+.fgbon{text-align:center;margin:-2px 0 10px;font-size:14px;color:var(--mute)}
+.fgbon b{color:#e8c35a;font-size:16px}
 .fginfo{text-align:center;color:var(--mute);font-size:14px;line-height:1.6;margin:0 0 14px}
 .fginfo b{color:var(--ink)}
 .fggo{width:100%;height:58px;background:var(--acc);color:var(--onacc);font-size:18px;font-weight:800;display:flex;justify-content:center;gap:10px;align-items:center}
@@ -1113,7 +1117,7 @@ try{const r=JSON.parse(localStorage.getItem('trk1rpg')||'null');if(r&&typeof r.s
 function saveRpg(){RPG.t=Date.now();try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}if(db)db.doc(base+'/rpg').set(RPG).catch(()=>{})}
 const streakGold=()=>{const tk=todayK();let g=0;habits.forEach(h=>{const st=hStart(h);let d=parse(st),c=0,miss=0;for(let i=0;i<1500;i++){const k=key(d);if(k>tk)break;
     {const gd=getDay(k);if(gd.done.includes(h.id)){if(miss>=2)c=0;c++;miss=0;g+=c*(gd.sp.includes(h.id)?2:1);d.setDate(d.getDate()+1);continue}}if(false){}else if(k!==tk){miss++;if(miss>=2)c=0}d.setDate(d.getDate()+1)}});return g};
-const earnedGold=memoize('eg',()=>allKeys().reduce((a,k)=>{const n=doneN(k),t=nAct(k),dd=days[k],uw=dd&&dd.u?Object.values(dd.u).reduce((x,y)=>x+(+y||0),0):0;return a+n*10+spN(k)*10+uw*30+(t&&n===t?30:0)},0)+streakGold());
+const earnedGold=memoize('eg',()=>allKeys().reduce((a,k)=>{const n=doneN(k),t=nAct(k),dd=days[k],uw=dd&&dd.u?Object.values(dd.u).reduce((x,y)=>x+(+y||0),0):0,gbn=dd&&dd.gb?Object.values(dd.gb).reduce((x,y)=>x+(+y||0),0):0;return a+gbn+n*10+spN(k)*10+uw*30+(t&&n===t?30:0)},0)+streakGold());
 const gold=()=>Math.max(0,earnedGold()+RPG.sold-RPG.spent);
 const fmtG=n=>n.toLocaleString('ko-KR');
 function swordSVG(l){const t=tierOf(l),c=t[2],pal={B:c,L:`color-mix(in srgb,${c} 45%,#fff)`,G:l>=10?'#e8c35a':'#6b6b6b',H:'#5a3a22',P:l>=10?'#e8c35a':'#6b6b6b'};return sprite(SWD,pal)}
@@ -1124,6 +1128,7 @@ function forgeHTML(){
   <div class="fgtop"><button type="button" id="fgx">닫기</button><h2>대장간</h2><span class="n fgg" id="fgg">${fmtG(g)} G</span></div>
   <div class="fgst" id="fgst" style="--tc:${t[2]}"><div class="aura">${l>=6?[...Array(l>=15?14:l>=10?10:6)].map((_,i)=>`<i style="left:${8+((i*37)%84)}%;animation-delay:${(i*0.37)%2.6}s"></i>`).join(''):''}</div><div class="fgsw" id="fgsw">${swordSVG(l)}</div><div class="fgres" id="fgres"></div></div>
   <p class="fgname"><b class="n" style="color:${t[2]}">+${l}</b> ${t[1]}</p>
+  <p class="fgbon">${l?`골드 획득 <b class="n">+${l*10}%</b>`:'강화하면 골드 획득 +10%씩'}</p>
   ${l>=MAXSW?'<p class="fginfo">최대 강화</p>':`<p class="fginfo">다음 +${l+1} · 성공률 <b>${r}%</b><br>${fl}</p>
   <div class="prot"><button type="button" id="fgbuy">보호권 구매 <b class="n">${PROT_COST}G</b></button><button type="button" class="tg" id="fguse" aria-pressed="${RPG.useProt}"><span>보호권 사용 <b class="n" id="fgpc">${RPG.prot}</b>개</span><i><b></b></i></button></div>
   <p class="protn">${l>=5?'실패해도 하락·파괴 없이 유지 · 실패 시 1개 소모':'+5부터 실패 시 하락 · +4까지는 소모 안 됨'}</p>
@@ -1132,7 +1137,7 @@ function forgeHTML(){
   <p class="lbl" style="margin:22px 0 8px"><span>보관함</span><span class="n">${RPG.inv.length} / ${INVMAX}</span></p>
   <div class="inv">${RPG.inv.length?[...RPG.inv].sort((a,b)=>b.lv-a.lv).map(x=>{const tt=tierOf(x.lv);return `<div class="it"><i class="ic">${swordSVG(x.lv)}</i><span><b class="n" style="color:${tt[2]}">+${x.lv}</b> ${tt[1]}</span><button type="button" data-inv="eq" data-id="${esc(x.id)}">장착</button><button type="button" data-inv="sell" data-id="${esc(x.id)}"${sellOf(x.lv)?'':' disabled'}>${sellOf(x.lv)?fmtG(sellOf(x.lv))+'G':'-'}</button></div>`}).join(''):'<p class="empty2">비어 있음 · 강화한 검을 보관하고 새 검으로 다시 도전</p>'}</div>
   <div class="fglog">${(RPG.log||[]).slice(0,6).map(x=>`<div class="${x.r}"><span>+${x.f} → +${x.to}</span><b>${{ok:'성공',fail:'실패',boom:'파괴',sell:'판매',prot:'보호'}[x.r]}</b></div>`).join('')||'<p>기록 없음</p>'}</div>
-  <p class="note">슬라임 10G · n일째면 +nG · 웨이브 클리어 +30G</p>
+  <p class="note">슬라임 10G · n일째면 +nG · 웨이브 클리어 +30G · 검 +1마다 +10%</p>
   </div>`;
 }
 let forging=false;
@@ -1276,7 +1281,7 @@ function rToday(){
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${stageHTML()}${idn?`<p class="idn">${esc(idn)}</p>`:''}
   ${(()=>{const tileOf=h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}${isSp(cur,h.id)?' sp':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(dn(h))}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`};
     if(!A.length)return `<div class="hg"><div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div></div>`;
-    if(A.length<=PER)return `<div class="hg">${A.map(tileOf).join('')}</div>`;
+    if(A.length<=PER)return `<div class="hg" style="--rows:${Math.ceil(A.length/2)}">${A.map(tileOf).join('')}</div>`;
     const P=[];for(let x=0;x<A.length;x+=PER)P.push(A.slice(x,x+PER));
     return `<div class="hg paged" id="hgp">${P.map((p,pi)=>`<div class="hpg" aria-label="${pi+1}쪽">${p.map(tileOf).join('')}</div>`).join('')}</div>
     <div class="hdots" id="hdots">${P.map((p,pi)=>`<button type="button" data-act="pg" data-i="${pi}" aria-label="${pi+1}쪽" aria-current="${pi===0}"><i></i></button>`).join('')}<span class="n" id="hpgn">1 / ${P.length}</span></div>`})()}
@@ -1551,7 +1556,7 @@ function doSuper(b){
   const d={...getDay(k)};const was=d.sp.includes(h)&&d.done.includes(h);
   d.x=d.x.filter(x=>x!==h);d.sp=d.sp.filter(x=>x!==h);
   if(!was){if(!d.done.includes(h))d.done=[...d.done,h];d.sp=[...d.sp,h]}
-  putDay(k,d);if(!habitsKnown&&db)putHabits();
+  putDay(k,d);setBonus(k,h);if(!habitsKnown&&db)putHabits();
   setSt(b,stOf(k,h));b.classList.toggle('sp',!was);repop(b);GD=gold()-g0;
   if(navigator.vibrate)try{navigator.vibrate(was?10:[12,40,24])}catch(_){}
   if(b.classList.contains('h')&&tab==='today'){updStage(h0,hitsOf(k),!was);
@@ -1561,7 +1566,11 @@ function doSuper(b){
   if(!was)toast('슈퍼 체크 · 보상 2배',1300);
   afterToggle(k,h,b,s1);
 }
-const toggle=(k,h,mode)=>{const d={...getDay(k)};const inD=d.done.includes(h),inX=d.x.includes(h);d.sp=d.sp.filter(x=>x!==h);d.done=d.done.filter(x=>x!==h);d.x=d.x.filter(x=>x!==h);if(mode==='x'){if(!inX)d.x.push(h)}else if(!inD&&!inX)d.done.push(h);putDay(k,d);if(!habitsKnown&&db)putHabits()};
+/* 검 강화 보너스: 체크하는 순간의 검 단계로 그 습관 골드에 +10%씩 (나중에 검이 바뀌어도 이미 받은 건 그대로) */
+function setBonus(k,h){const hb=habits.find(x=>x.id===h);if(!hb)return;const d={...(days[k]||{done:[],sleep:null,mood:null,memo:''})};const gb={...(d.gb||{})};const gd=getDay(k);
+  if(gd.done.includes(h)&&RPG.sw>0){const sp=gd.sp.includes(h)?2:1,c=hb.q?0:streak(hb,k);gb[h]=Math.round((10*sp+c*sp)*0.1*RPG.sw)}else delete gb[h];
+  if(JSON.stringify(gb)===JSON.stringify(d.gb||{}))return;d.gb=gb;days[k]=d;putDay(k,d)}
+const toggle=(k,h,mode)=>{const d={...getDay(k)};const inD=d.done.includes(h),inX=d.x.includes(h);d.sp=d.sp.filter(x=>x!==h);d.done=d.done.filter(x=>x!==h);d.x=d.x.filter(x=>x!==h);if(mode==='x'){if(!inX)d.x.push(h)}else if(!inD&&!inX)d.done.push(h);putDay(k,d);setBonus(k,h);if(!habitsKnown&&db)putHabits()};
 const setSt=(b,st)=>{b.classList.toggle('on',st==='on');b.classList.toggle('x',st==='x');b.setAttribute('aria-pressed',st==='on'?'true':st==='x'?'mixed':'false')};
 view.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
@@ -1599,7 +1608,7 @@ view.addEventListener('click',e=>{
     o.habits.forEach(x=>{if(!x||!x.id||!x.name)return;const h={id:String(x.id),name:String(x.name).slice(0,24)};
       if(typeof x.goal==='number')h.goal=x.goal;if(typeof x.start==='string'&&ok.test(x.start))h.start=x.start;if(typeof x.plan==='string'&&x.plan)h.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)h.mini=x.mini.slice(0,30);if(x.wl===true)h.wl=true;if(x.q===true)h.q=true;if(x.hide===true)h.hide=true;if(typeof x.al==='string'&&x.al)h.al=x.al.slice(0,16);
       const i=habits.findIndex(y=>y.id===h.id);if(i<0)habits.push(h);else habits[i]=h;nh++});
-    for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
+    for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
       if(!days[k]||(d.t||0)>=(days[k].t||0)){days[k]=d;nd++;if(db)db.doc(base+'/d-'+k).set(d).catch(()=>{})}}
     frC=undefined;calcV++;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh} · 기록 ${nd}일`,2000);return}
   if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({habits,days},null,1)).then(()=>toast('복사됨'),()=>toast('복사 실패'));return}
@@ -1651,7 +1660,7 @@ sync.textContent='이 기기에만 저장';
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;if(x.q===true)o.q=true;if(x.hide===true)o.hide=true;if(typeof x.al==='string'&&x.al)o.al=x.al.slice(0,16);return o});habitsKnown=true}}
         else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,eco:+v.eco||0,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
         else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
-        else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
+        else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;calcV++;cache();
       if(fresh){fixStarts(true);maybeOnboard();ecoReset()}

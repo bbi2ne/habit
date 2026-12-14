@@ -375,7 +375,8 @@ svg text{font-family:var(--num)}
 @keyframes fade{from{opacity:0}}
 @keyframes bump{40%{transform:translateY(-4px)}}
 @keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
-.enter .st{animation:rise .55s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.enter .st{animation:rise .32s cubic-bezier(.2,.75,.2,1) both;animation-delay:calc(var(--i,0)*16ms)}
+#view.boot{animation:fade .25s ease-out}
 .box{transition:background-color .2s,border-color .2s}
 .pop .box{animation:pop .38s cubic-bezier(.3,.7,.3,1.4)}
 .pop.mb{animation:press .25s ease}
@@ -809,7 +810,9 @@ const stOf=(k,h)=>{const d=getDay(k);return d.done.includes(h)?'on':d.x.includes
 /* 습관마다 시작 날짜: 그 전 날은 통계에서 빠짐 */
 let frC;const firstRecK=()=>{if(frC!==undefined)return frC;let m=null;for(const k in days){const d=days[k];if(d&&d.done&&d.done.length&&(!m||k<m))m=k}return frC=m};
 const dn=h=>h&&h.hide?(h.al||'비밀 습관'):(h?h.name:'');
-const firstOf=id=>{let m=null;for(const k in days){const d=days[k];if(d&&d.done&&d.done.includes(id)&&(!m||k<m))m=k}return m};
+let calcV=0;const memo={};const memoize=(n,f)=>(...a)=>{const k=n+'|'+a.join(',');const m=memo[k];if(m&&m.v===calcV)return m.r;const r=f(...a);memo[k]={v:calcV,r};return r};
+const firstOf=id=>firstOfM(id);const firstOfRaw=id=>{let m=null;for(const k in days){const d=days[k];if(d&&d.done&&d.done.includes(id)&&(!m||k<m))m=k}return m};
+const firstOfM=memoize('fo',firstOfRaw);
 const hStart=h=>h.start||firstOf(h.id)||todayK();
 /* 시작 날짜가 없는 습관은 한 번만 정해서 고정 (나중에 예전 날을 체크해도 안 바뀜) */
 function fixStarts(save){let ch=false;habits.forEach(h=>{if(!h.start){h.start=firstOf(h.id)||todayK();ch=true}});if(ch&&save)putHabits();else if(ch)cache();return ch}
@@ -822,7 +825,7 @@ const fmtD=k=>{const d=parse(k);return `${d.getFullYear()!==new Date().getFullYe
 const lastLocal={};
 function putDay(k,d){
   if(d.auto){d={...d,done:d.done.filter(i=>!d.auto.includes(i))};delete d.auto}
-  d={...d,t:Date.now()};days[k]=d;lastLocal[k]=Date.now();frC=undefined;cache();
+  d={...d,t:Date.now()};days[k]=d;lastLocal[k]=Date.now();frC=undefined;calcV++;cache();
   if(!db)return;
   clearTimeout(timers[k]);pending.add(k);sync.textContent='저장 중';
   timers[k]=setTimeout(async()=>{
@@ -831,7 +834,7 @@ function putDay(k,d){
     pending.delete(k);
   },450);
 }
-function putHabits(){
+function putHabits(){calcV++;
   cache();habitsKnown=true;
   if(!db)return;
   clearTimeout(timers.h);sync.textContent='저장 중';
@@ -855,7 +858,7 @@ const lucky=(k,h)=>{let x=7;for(const ch of k+h)x=(x*31+ch.charCodeAt(0))|0;retu
 /* 경험치: 체크 10 · 하루 전부 50 · 수면 기록 5 · 기분 기록 5 */
 const dayXP=k=>{if(!days[k]&&!WK[k]&&!autoIds(k).length)return 0;const d=getDay(k);const n=doneN(k),a=nAct(k),lk=actH(k).filter(h=>d.done.includes(h.id)&&lucky(k,h.id)).length;const uw=d.u?Object.values(d.u).reduce((x,y)=>x+(+y||0),0):0;return uw*30+n*10+spN(k)*10+lk*15+(a&&n===a?50:0)+(d.sleep!=null?5:0)+(d.mood!=null?5:0)};
 const allKeys=()=>{const S=new Set([...Object.keys(days),...Object.keys(WK)]);const tk=todayK();habits.forEach(h=>{if(!h.q)return;let d=parse(hStart(h));for(let i=0;i<4000;i++){const k=key(d);if(k>tk)break;S.add(k);d.setDate(d.getDate()+1)}});return[...S]};
-const totalXP=()=>allKeys().reduce((a,k)=>a+dayXP(k),0);
+const totalXP=memoize('xp',()=>allKeys().reduce((a,k)=>a+dayXP(k),0));
 function lvOf(t){let l=1,need=100;while(t>=need){t-=need;l++;need=100+(l-1)*50}return{l,cur:t,need}}
 let shownXP=null;
 function updXP(){
@@ -1094,7 +1097,7 @@ try{const r=JSON.parse(localStorage.getItem('trk1rpg')||'null');if(r&&typeof r.s
 function saveRpg(){RPG.t=Date.now();try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}if(db)db.doc(base+'/rpg').set(RPG).catch(()=>{})}
 const streakGold=()=>{const tk=todayK();let g=0;habits.forEach(h=>{const st=hStart(h);let d=parse(st),c=0,miss=0;for(let i=0;i<1500;i++){const k=key(d);if(k>tk)break;
     {const gd=getDay(k);if(gd.done.includes(h.id)){if(miss>=2)c=0;c++;miss=0;g+=c*(gd.sp.includes(h.id)?2:1);d.setDate(d.getDate()+1);continue}}if(false){}else if(k!==tk){miss++;if(miss>=2)c=0}d.setDate(d.getDate()+1)}});return g};
-const earnedGold=()=>allKeys().reduce((a,k)=>{const n=doneN(k),t=nAct(k),dd=days[k],uw=dd&&dd.u?Object.values(dd.u).reduce((x,y)=>x+(+y||0),0):0;return a+n*10+spN(k)*10+uw*30+(t&&n===t?30:0)},0)+streakGold();
+const earnedGold=memoize('eg',()=>allKeys().reduce((a,k)=>{const n=doneN(k),t=nAct(k),dd=days[k],uw=dd&&dd.u?Object.values(dd.u).reduce((x,y)=>x+(+y||0),0):0;return a+n*10+spN(k)*10+uw*30+(t&&n===t?30:0)},0)+streakGold());
 const gold=()=>Math.max(0,earnedGold()+RPG.sold-RPG.spent);
 const fmtG=n=>n.toLocaleString('ko-KR');
 function swordSVG(l){const t=tierOf(l),c=t[2],pal={B:c,L:`color-mix(in srgb,${c} 45%,#fff)`,G:l>=10?'#e8c35a':'#6b6b6b',H:'#5a3a22',P:l>=10?'#e8c35a':'#6b6b6b'};return sprite(SWD,pal)}
@@ -1460,7 +1463,7 @@ function render(anim){
   view.classList.remove('enter');
   if(anim&&!RM.matches){
     void view.offsetWidth;view.classList.add('enter');
-    view.querySelectorAll('.stg,.dh,.bar,.hg>.h,.row,.memo,.mh,.wks,.dash>.p,.two>.p,.col,.ed,.edh,.add,.plain,.note').forEach((e,i)=>{e.classList.add('st');e.style.setProperty('--i',Math.min(i,16))});
+    view.querySelectorAll('.stg,.dh,.bar,.hg>.h,.row,.memo,.mh,.wks,.dash>.p,.two>.p,.col,.ed,.edh,.add,.plain,.note').forEach((e,i)=>{e.classList.add('st');e.style.setProperty('--i',Math.min(i,10))});
     view.querySelectorAll('[data-to]').forEach(e=>countUp(e,0,+e.dataset.to,e.dataset.suf||''));
     const rts=[...view.querySelectorAll('.rt')];
     if(rts.length&&AC){const t=view.querySelector('h3.t')?.closest('.col')?.querySelector('.rt')||rts[0];sfx('ring',(+t.dataset.to)/100)}
@@ -1483,7 +1486,7 @@ const rerender=()=>render();
 /* 한 번 탭 = 체크 켜고 끄기, 빠르게 두 번 탭 = X */
 function relapse(k,h,b0){const d={...getDay(k)};delete d.auto;const raw=days[k]||{done:[],x:[],sp:[]};const was=(raw.x||[]).includes(h.id);
   const nd={...(days[k]||{done:[],sleep:null,mood:null,memo:''}),x:was?(raw.x||[]).filter(i=>i!==h.id):[...(raw.x||[]),h.id],done:(raw.done||[]).filter(i=>i!==h.id),sp:(raw.sp||[]).filter(i=>i!==h.id)};
-  days[k]=nd;frC=undefined;putDay(k,nd);sfx(was?'check':'xmark');toast(was?'취소됨':'괜찮아요. 내일 다시 1일째',1800);render();updXP()}
+  days[k]=nd;frC=undefined;calcV++;putDay(k,nd);sfx(was?'check':'xmark');toast(was?'취소됨':'괜찮아요. 내일 다시 1일째',1800);render();updXP()}
 function doAct(a,b0,mode){
   {const kk=b0.dataset.k||cur,qh=habits.find(x=>x.id===b0.dataset.h);if(qh&&qh.q){if(mode!=='x'){toast('꾹: 충동 타이머 · 두 번 탭: 무너짐',1800);sfx('tap');return}relapse(kk,qh,b0);return}
    if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 · ${w.n}세트`,1600);sfx('tap');return}}
@@ -1573,7 +1576,7 @@ view.addEventListener('click',e=>{
       const i=habits.findIndex(y=>y.id===h.id);if(i<0)habits.push(h);else habits[i]=h;nh++});
     for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
       if(!days[k]||(d.t||0)>=(days[k].t||0)){days[k]=d;nd++;if(db)db.doc(base+'/d-'+k).set(d).catch(()=>{})}}
-    frC=undefined;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh} · 기록 ${nd}일`,2000);return}
+    frC=undefined;calcV++;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh} · 기록 ${nd}일`,2000);return}
   if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({habits,days},null,1)).then(()=>toast('복사됨'),()=>toast('복사 실패'));return}
 });
 view.addEventListener('input',e=>{
@@ -1590,7 +1593,7 @@ view.addEventListener('submit',e=>{
   sfx('check');habits.push({id:nid(),name:v});putHabits();updXP();render();$('addi').focus();toast('추가됨');
 });
 
-render(true);updXP();
+render(false);updXP();view.classList.add('boot');setTimeout(()=>view.classList.remove('boot'),300);
 /* 새 출발 효과: 월요일·1일·오랜만에 온 날, 하루 한 번 */
 setTimeout(()=>{try{const t=todayK(),dd=new Date();if(localStorage.getItem('trk1fs')===t||!habits.length)return;
   let gap=0;for(let i=1;i<=7;i++){const k=key(new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()-i));if(days[k]&&days[k].done&&days[k].done.length)break;gap++}
@@ -1611,7 +1614,7 @@ sync.textContent='이 기기에만 저장';
         const W={};(o&&Array.isArray(o.sessions)?o.sessions:[]).forEach(se=>{if(!se||typeof se.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(se.date))return;
           let n=0;const ex=[];(se.items||[]).forEach(it=>{const c=(it.sets||[]).filter(x=>x&&x.done).length;if(c){n+=c;const e=nm[it.exId]||'운동';if(!ex.includes(e))ex.push(e)}});
           if(n){const w=W[se.date]||(W[se.date]={n:0,ex:[]});w.n+=n;ex.forEach(e=>{if(!w.ex.includes(e))w.ex.push(e)})}});
-        const ch=JSON.stringify(W)!==JSON.stringify(WK);WK=W;
+        const ch=JSON.stringify(W)!==JSON.stringify(WK);WK=W;if(ch)calcV++;
         if(ch){safeRender();updXP()}}catch(e){}
     },()=>{})}catch(e){}}
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
@@ -1625,7 +1628,7 @@ sync.textContent='이 기기에만 저장';
         else if(sid==='settings'){if(v.ob===true)obDone=true;if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40)}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
-      frC=undefined;cache();
+      frC=undefined;calcV++;cache();
       if(fresh){fixStarts(true);maybeOnboard();ecoReset()}
       const sig=JSON.stringify([habits,days]);const same=sig===render.sig;render.sig=sig;
       sync.textContent=fresh?'계정에 저장됨':'동기화 중';

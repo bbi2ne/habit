@@ -583,11 +583,29 @@ svg text{font-family:var(--num)}
 .dgctl button{height:110px;font-size:22px;font-weight:900;background:var(--pan);touch-action:manipulation}
 .dgctl #dga{background:var(--acc);color:var(--onacc)}
 .dgctl button:active{transform:translateY(2px)}
-.dgres{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:30px}
-.dgres>b{font-size:64px;line-height:1;color:var(--acc)}
+.dgres{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:22px;position:relative}
+.dgres>b{font-size:84px;line-height:1;color:var(--acc);text-shadow:3px 3px 0 color-mix(in srgb,var(--acc) 40%,#000),6px 6px 0 #1a1a1a}
 .dgres>span{color:var(--mute)}
+.dgres>b.slam{animation:dgslam .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes dgslam{0%{transform:scale(2.2)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+.dghero{width:56px;transform-origin:bottom center}.dghero svg{display:block;width:100%;height:auto}
+.dghero.win{animation:dgjump .55s cubic-bezier(.3,0,.4,1) 3 .2s}
+@keyframes dgjump{0%,100%{transform:translateY(0)}20%{transform:translateY(4px) scaleY(.85)}50%{transform:translateY(-34px) rotate(-8deg)}}
+.dghero.down{animation:dgdown .6s cubic-bezier(.5,0,.6,1.4) .15s both}
+@keyframes dgdown{to{transform:rotate(90deg) translateX(10px);filter:grayscale(1) brightness(.6)}}
+.dgbest{font-style:normal;font-weight:900;font-size:15px;letter-spacing:.12em;padding:6px 14px;background:#ffd23f;color:#000;border:3px solid #000;outline:3px solid #ffd23f;animation:dgstamp .4s cubic-bezier(.2,1.8,.4,1) both;visibility:hidden}
+.dgbest.on{visibility:visible}
+@keyframes dgstamp{0%{transform:scale(3) rotate(-14deg)}100%{transform:scale(1) rotate(-4deg)}}
 .dgget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;margin:14px 0}
-.dgget div{background:var(--pan);padding:12px;text-align:center;font-size:12px;color:var(--mute)}
+.dgget div{background:var(--pan);padding:12px;text-align:center;font-size:12px;color:var(--mute);visibility:hidden}
+.dgget div.on{visibility:visible;animation:dgcard .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes dgcard{0%{transform:translateY(26px) scale(.7)}100%{transform:none}}
+.dgget div.on.hot{box-shadow:inset 0 -3px 0 var(--acc)}
+.dgfw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.dungeon.flash{animation:dgflash .5s steps(4)}
+@keyframes dgflash{0%{background:var(--acc)}25%{background:#fff}50%{background:var(--acc)}100%{background:#000}}
+.dungeon.quake .dgin{animation:hurt .35s}
+html.rm .dgget div{visibility:visible}html.rm .dgbest{visibility:visible}
 .dgget b{display:block;font-size:22px;color:var(--ink)}
 .prot .scr{display:flex;align-items:center;justify-content:center;padding:0 12px;background:var(--pan);color:var(--mute);font-size:14px}
 .prot .scr b{color:#b07cff;margin-left:4px}
@@ -827,6 +845,7 @@ function sfx(name,p){
     else if(name==='zap'){const nb=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const ns=AC.createBufferSource();ns.buffer=nb;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const ng=AC.createGain();ng.gain.value=.16;ns.connect(hp).connect(ng).connect(OUT);ns.start(t0);
       const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(1200,t0);o.frequency.exponentialRampToValueAtTime(90,t0+.18);g.gain.setValueAtTime(.05,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.2);o.connect(g).connect(OUT);o.start(t0);o.stop(t0+.22)}
     else if(name==='legend'){[523.3,659.3,784,1046.5,1318.5,1568].forEach((f,i)=>bell(f,i*.04,.9,.05));bell(2093,.25,1.4,.04)}
+    else if(name==='tick'){const SC=[523.3,587.3,659.3,698.5,784,880,987.8],n=(p||0)%21,f=SC[n%7]*Math.pow(2,Math.floor(n/7)%3);bell(f,0,.12,.045)}
     else if(name==='coin'){bell(1568,0,.2,.06);bell(2093,.07,.35,.06)}
     else if(name==='swish'||name==='sdie'){
       const nb=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate),ch=nb.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
@@ -1292,7 +1311,7 @@ function closeDun(){if(DG){endRun(true);return}$('dungeon').classList.remove('sh
 function bindDunLobby(){$('dgx').onclick=()=>{sfx('tap');closeDun()};$('dungeon').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>startRun(+b.dataset.dg))}
 function startRun(f){
   if(dunUsed()>=dunMax())return;RPG.dun={d:todayK(),u:dunUsed()+1};saveRpg();
-  const ps=pStats();DG={f,hp:ps.hp,max:ps.hp,atk:ps.atk,crit:ps.crit,gold:0,scr:0,prot:0,cd:0,blk:0,blkAt:0,wind:false,t:null,busy:false,start:f};
+  const ps=pStats();DG={f,hp:ps.hp,max:ps.hp,atk:ps.atk,crit:ps.crit,gold:0,scr:0,prot:0,cd:0,blk:0,blkAt:0,wind:false,t:null,busy:false,start:f,pb:RPG.bestF||0};
   const d=$('dungeon');d.innerHTML=`<div class="fgin dgin"><div class="fgtop"><button type="button" id="dgx">포기</button><h2 id="dgfl">${f}층</h2><span class="n fgg" id="dgrun">+0G</span></div>
    <div class="dgbars"><div class="hb hen"><span id="dgen"></span><i><u id="dgeh"></u></i></div><div class="hb hme"><span>나</span><i><u id="dgph"></u></i><b class="n" id="dgpt"></b></div></div>
    <div class="arena" id="arena"><div class="dk" id="dk">${sprite(HERO,heroPal())}</div><div class="de" id="de"></div><div class="floor"></div></div>
@@ -1347,17 +1366,51 @@ function killMon(){
   DG.hp=Math.min(DG.max,DG.hp+DG.max*.2);dgBars();
   setTimeout(()=>{if(!DG)return;DG.f++;if(DG.f-1>(RPG.bestF||0)){RPG.bestF=DG.f-1}DG.busy=false;const de2=$('de');if(de2)de2.style.visibility='';spawnMon(false)},boss?1200:800);
 }
+let DGR=0;
 function endRun(quit){
   if(!DG)return;clearTimeout(DG.t);const r=DG;DG=null;
-  const cleared=r.f-r.start;RPG.bestF=Math.max(RPG.bestF||0,r.f-1);RPG.dg=(RPG.dg||0)+r.gold;RPG.scroll=(RPG.scroll||0)+r.scr;RPG.prot=(RPG.prot||0)+r.prot;saveRpg();
-  sfx(quit?'tap':'uncheck');
-  const d=$('dungeon'),left=Math.max(0,dunMax()-dunUsed());
+  const prevBest=r.pb??(RPG.bestF||0),fl=r.f-1,cleared=r.f-r.start,best=cleared>0&&fl>prevBest;
+  RPG.bestF=Math.max(prevBest,fl);RPG.dg=(RPG.dg||0)+r.gold;RPG.scroll=(RPG.scroll||0)+r.scr;RPG.prot=(RPG.prot||0)+r.prot;saveRpg();
+  const d=$('dungeon'),left=Math.max(0,dunMax()-dunUsed()),calm=RM.matches,id=++DGR;
+  const gets=[[r.gold,'골드'],[r.scr,'주문서'],[r.prot,'보호권']];
   d.innerHTML=`<div class="fgin dgin"><div class="fgtop"><button type="button" id="dgx">나가기</button><h2>${quit?'포기':'쓰러짐'}</h2><span class="n fgg">${fmtG(gold())} G</span></div>
-   <div class="dgres"><b class="n">${r.f-1}층</b><span>${cleared}층 돌파${r.f-1>=(RPG.bestF||0)&&cleared>0?' · 최고 기록':''}</span>
-   <div class="dgget"><div><b class="n">+${fmtG(r.gold)}</b>골드</div><div><b class="n">+${r.scr}</b>주문서</div><div><b class="n">+${r.prot}</b>보호권</div></div>
-   <button type="button" class="fggo" id="dgagain"${left?'':' disabled'}>다시 도전 (${left}회 남음)</button></div></div>`;
-  $('dgx').onclick=()=>{sfx('tap');$('dungeon').classList.remove('show');if(tab==='today')render()};
-  $('dgagain').onclick=()=>{sfx('tap');openDun()};
+   <div class="dgres"><div class="dghero ${cleared>0?'win':'down'}">${sprite(HERO,heroPal())}</div>
+   <b class="n" id="dgrf">${calm?fl:0}층</b><span>${cleared}층 돌파</span>${best?'<em class="dgbest" id="dgbest">최고 기록</em>':''}
+   <div class="dgget">${gets.map(([v,t])=>`<div><b class="n">+${calm?fmtG(v):0}</b>${t}</div>`).join('')}</div>
+   <button type="button" class="fggo" id="dgagain"${left?'':' disabled'}>다시 도전 (${left}회 남음)</button></div></div><canvas class="dgfw" id="dgfw"></canvas>`;
+  $('dgx').onclick=()=>{DGR++;sfx('tap');$('dungeon').classList.remove('show');if(tab==='today')render()};
+  $('dgagain').onclick=()=>{DGR++;sfx('tap');openDun()};
+  if(calm){sfx(best?'level':cleared>0?'fanfare':'uncheck');return}
+  const live=()=>id===DGR&&$('dgrf');
+  /* 픽셀 불꽃 */
+  const cv=$('dgfw'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const A=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||acc,COL=[A,A,'#ffd23f','#ffffff','#b07cff','#4cc3ff'];let P=[],running=false;
+  const burst=(x,y,n,big)=>{const cc=[A,COL[2+Math.floor(Math.random()*4)]];for(let i=0;i<n;i++){const ang=Math.PI*2*i/n+Math.random()*.2,sp=(big?7:4.5)*(.55+Math.random()*.6);
+      P.push({x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-1.5,s:big?6:4,l:1,dl:.012+Math.random()*.012,c:cc[i%2]})}
+    if(!running){running=true;requestAnimationFrame(step)}};
+  const step=()=>{if(id!==DGR){c.clearRect(0,0,W,H);return}c.clearRect(0,0,W,H);
+    P=P.filter(p=>p.l>0&&p.y<H+20);P.forEach(p=>{p.vy+=.16;p.vx*=.97;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.l-=p.dl;
+      const z=Math.max(1,Math.round(p.s*Math.min(1,p.l*1.6)/2)*2);c.fillStyle=p.c;c.fillRect(Math.round(p.x),Math.round(p.y),z,z)});
+    if(P.length)requestAnimationFrame(step);else{running=false;c.clearRect(0,0,W,H)}};
+  const rocket=(big)=>{if(!live())return;const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.3);sfx('lucky');burst(x,y,big?44:28,big)};
+  /* 등장 */
+  if(cleared>0){d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');sfx('super')}else sfx('uncheck');
+  const el=$('dgrf'),T=Math.min(1100,220+fl*70),t0=performance.now();let lastN=-1,ticks=0;
+  const cnt=()=>{if(!live())return;const k=Math.min(1,(performance.now()-t0)/T),n=Math.round(fl*(1-Math.pow(1-k,2)));
+    if(n!==lastN){el.textContent=n+'층';if(n>0&&(ticks++%Math.max(1,Math.ceil(fl/14))===0))sfx('tick',n);lastN=n}
+    if(k<1)requestAnimationFrame(cnt);else land()};
+  const land=()=>{el.textContent=fl+'층';el.classList.remove('slam');void el.offsetWidth;el.classList.add('slam');
+    d.classList.remove('quake');void d.offsetWidth;d.classList.add('quake');setTimeout(()=>d.classList.remove('quake','flash'),600);if(navigator.vibrate)try{navigator.vibrate(cleared>0?[30,40,60]:40)}catch(_){}
+    const rc=el.getBoundingClientRect();if(fl>0)burst(rc.left+rc.width/2,rc.top+rc.height/2,cleared>0?56:20,true);
+    sfx(cleared>0?'bossdie':'xmark');setTimeout(()=>live()&&cleared>0&&sfx('fanfare'),120);
+    let at=380;
+    if(best){setTimeout(()=>{if(!live())return;const b=$('dgbest');b.classList.add('on');sfx('level');[0,160,320].forEach(t=>setTimeout(()=>rocket(true),t))},at);at+=700}
+    d.querySelectorAll('.dgget div').forEach((cd,i)=>setTimeout(()=>{if(!live())return;const v=gets[i][0],bb=cd.querySelector('b');cd.classList.add('on');if(v>0)cd.classList.add('hot');
+      sfx(v>0?'coin':'tap');const s0=performance.now();const up=()=>{if(!live())return;const k=Math.min(1,(performance.now()-s0)/450);bb.textContent='+'+fmtG(Math.round(v*k));if(k<1)requestAnimationFrame(up)};up();
+      if(v>0){const q=cd.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2,16,false)}},at+i*230));
+    at+=3*230+200;
+    if(cleared>0){const n=Math.min(9,1+Math.ceil(cleared/2)+(best?3:0));for(let i=0;i<n;i++)setTimeout(()=>rocket(i%3===2),at+i*330)}};
+  requestAnimationFrame(cnt);
 }
 addEventListener('keydown',e=>{if(!DG||!$('dungeon').classList.contains('show'))return;if(e.code==='Space'||e.key==='z'||e.key==='Z'){e.preventDefault();pAttack()}else if(e.key==='x'||e.key==='X'||e.key==='Shift'){e.preventDefault();pBlock()}});
 

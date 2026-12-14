@@ -206,6 +206,14 @@ window.FB_MODE=true;
 .bar{height:4px;background:var(--line);flex:none}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .25s}
 .hg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(48px,68px);align-content:start;gap:4px;overflow-y:auto}
+.hg.paged{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.hg.paged::-webkit-scrollbar{display:none}
+.hpg{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(48px,68px));align-content:start;gap:4px;padding-right:1px}
+.hdots{flex:none;display:flex;justify-content:center;align-items:center;gap:2px;margin-top:-4px}
+.hdots button{width:28px;height:22px;display:grid;place-items:center}
+.hdots i{display:block;width:16px;height:4px;background:#2a2a2a;transition:background-color .2s,width .2s}
+.hdots button[aria-current=true] i{background:var(--acc);width:24px}
+.hdots span{font-size:11px;color:var(--mute);margin-left:6px;min-width:3em}
 .h{position:relative;display:flex;align-items:center;gap:10px;padding:6px 12px;text-align:left;background:var(--pan);overflow:visible}
 .h span{flex:1;font-size:15px;line-height:1.25}
 .h.on{background:color-mix(in srgb,var(--acc) 10%,#0e0e0e)}
@@ -1045,6 +1053,9 @@ function fitPct(){const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n|
   n.style.transform='';n.style.animation='';const glyphTop=base-asc*fs;
   n.style.setProperty('--dy',(br.top-glyphTop)+'px')}
 addEventListener('resize',()=>{if(tab==='today')fitPct()});
+function pgDots(p,n){const d=$('hdots');if(!d)return;d.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===p));const t=$('hpgn');if(t)t.textContent=`${p+1} / ${n}`}
+addEventListener('keydown',e=>{if(tab!=='today'||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;const g=$('hgp');if(!g)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=g.children.length,p=Math.max(0,Math.min(n-1,hPage+(e.key==='ArrowRight'?1:-1)));g.scrollTo({left:g.clientWidth*p,behavior:RM.matches?'auto':'smooth'})}});
 let killQ=null;
 function playKills(a,b){clearTimeout(killQ);let i=a;const step=()=>{const st=$('stg');if(!st||i>=b||st.dataset.day!==cur)return;GD=0;updStage(i,i+1);i++;killQ=setTimeout(step,1150)};killQ=setTimeout(step,250)}
 function updStage(d0,d1,sup){busyUntil=performance.now()+(sup?2600:1900);
@@ -1263,7 +1274,12 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n${pct>=100?' full':''}" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${stageHTML()}${idn?`<p class="idn">${esc(idn)}</p>`:''}
-  <div class="hg">${A.map(h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}${isSp(cur,h.id)?' sp':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(dn(h))}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`}).join('')||`<div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div>`}</div>
+  ${(()=>{const tileOf=h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}${isSp(cur,h.id)?' sp':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(dn(h))}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`};
+    if(!A.length)return `<div class="hg"><div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div></div>`;
+    if(A.length<=PER)return `<div class="hg">${A.map(tileOf).join('')}</div>`;
+    const P=[];for(let x=0;x<A.length;x+=PER)P.push(A.slice(x,x+PER));
+    return `<div class="hg paged" id="hgp">${P.map((p,pi)=>`<div class="hpg" aria-label="${pi+1}쪽">${p.map(tileOf).join('')}</div>`).join('')}</div>
+    <div class="hdots" id="hdots">${P.map((p,pi)=>`<button type="button" data-act="pg" data-i="${pi}" aria-label="${pi+1}쪽" aria-current="${pi===0}"><i></i></button>`).join('')}<span class="n" id="hpgn">1 / ${P.length}</span></div>`})()}
   <div class="row"><span>수면</span><div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span>${d.sleep==null?'':'<small>시간</small>'}</div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div></div>
   <div class="row"><span>기분</span><div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div></div>
   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
@@ -1460,7 +1476,9 @@ function render(anim){
   const st=view.scrollTop,gs=$('gs')?.scrollLeft,ovs=$('ovs')?.scrollLeft,wd=$('wd')?.scrollLeft;
   view.innerHTML=tab==='today'?rToday():tab==='month'?rMonth():tab==='week'?rWeek():tab==='year'?rYear():rEdit();
   $('topw').classList.toggle('wide',tab!=='today'&&tab!=='edit');
-  if(tab==='today'){fitPct();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(tab==='today')fitPct()})}
+  if(tab==='today'){const g=$('hgp');if(g){const n=g.children.length;hPage=Math.min(hPage,n-1);g.scrollLeft=g.clientWidth*hPage;pgDots(hPage,n);
+      g.addEventListener('scroll',()=>{const p=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));if(p!==hPage){hPage=p;pgDots(p,n);sfx('soft')}},{passive:true})}
+    fitPct();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(tab==='today')fitPct()})}
   if(prevH!=null&&!anim&&tab==='today'){const nh=hitsOf(cur),ns=$('stg');if(ns&&nh>prevH){const t=document.createElement('div');t.innerHTML=stageHTML(prevH);if(t.firstElementChild){ns.replaceWith(t.firstElementChild);playKills(prevH,nh)}}}
   document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   view.scrollTop=st;
@@ -1468,7 +1486,7 @@ function render(anim){
   view.classList.remove('enter');
   if(anim&&!RM.matches){
     void view.offsetWidth;view.classList.add('enter');
-    view.querySelectorAll('.stg,.dh,.bar,.hg>.h,.row,.memo,.mh,.wks,.dash>.p,.two>.p,.col,.ed,.edh,.add,.plain,.note').forEach((e,i)=>{e.classList.add('st');e.style.setProperty('--i',Math.min(i,10))});
+    view.querySelectorAll('.stg,.dh,.bar,.hg .h,.row,.memo,.mh,.wks,.dash>.p,.two>.p,.col,.ed,.edh,.add,.plain,.note').forEach((e,i)=>{e.classList.add('st');e.style.setProperty('--i',Math.min(i,10))});
     view.querySelectorAll('[data-to]').forEach(e=>countUp(e,0,+e.dataset.to,e.dataset.suf||''));
     const rts=[...view.querySelectorAll('.rt')];
     if(rts.length&&AC){const t=view.querySelector('h3.t')?.closest('.col')?.querySelector('.rt')||rts[0];sfx('ring',(+t.dataset.to)/100)}
@@ -1517,6 +1535,7 @@ function doAct(a,b0,mode){
     return}
 }
 const tapQ={};
+const PER=8;let hPage=0;
 /* 꾹 누르기 = 슈퍼 체크 (다시 꾹 누르면 일반 체크로) */
 let lpT=null,lpEl=null,lpX=0,lpY=0,lpFired=0;
 view.addEventListener('pointerdown',e=>{const b=e.target.closest('.h[data-act=tog],.t2 button[data-act=wtog]');if(!b)return;lpEl=b;lpX=e.clientX;lpY=e.clientY;b.classList.add('lp');
@@ -1568,6 +1587,7 @@ view.addEventListener('click',e=>{
   if(a==='calm'){calmOn=!calmOn;try{localStorage.setItem('trk1calm',calmOn?'1':'0')}catch(e){}document.documentElement.classList.toggle('rm',calmOn);b.setAttribute('aria-pressed',calmOn);b.querySelector('em').textContent=calmOn?'켬':'끔';sfx('tap');return}
   if(a==='snd'){soundOn=!soundOn;try{localStorage.setItem('trk1snd',soundOn?'1':'0')}catch(e){}b.setAttribute('aria-pressed',soundOn);b.querySelector('em').textContent=soundOn?'켬':'끔';sfx('tap');return}
   if(a==='forge'){sfx('tap');openForge();return}
+  if(a==='pg'){const g=$('hgp');if(g){sfx('tap');g.scrollTo({left:g.clientWidth*(+b.dataset.i),behavior:RM.matches?'auto':'smooth'})}return}
   if(a==='new'){sfx('tap');openSheet(null);return}
   if(a==='edit'){sfx('tap');openSheet(habits.find(x=>x.id===b.dataset.h));return}
   if(a==='acc'){applyAcc(b.dataset.c);saveAcc();sfx('theme');view.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));repop(b.querySelector('i'));const ci=$('accin');if(ci){ci.value=acc;ci.nextElementSibling.textContent=acc.toUpperCase()}return}

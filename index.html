@@ -777,6 +777,20 @@ html.rm .ddb.on b{animation:none}
 .col .ft2{padding:2px 0}
 .ed2 .del,.ed button.del{color:var(--mute)}
 .ed2 .del:hover,.ed button.del:hover{color:var(--acc)}
+
+.stgf{position:relative}
+.stgf>.sky{position:absolute;left:-10px;right:-10px;bottom:-7px;top:-4px;z-index:0;pointer-events:none;overflow:hidden}
+.stgf>.sky svg{display:block;width:100%;height:100%}
+.stgf>*:not(.sky){position:relative;z-index:1}
+.stgf>.hero{z-index:3}
+.sky .tw{animation:tw 2.4s steps(2) infinite}
+.sky .tw:nth-of-type(2n){animation-delay:-1.2s}
+@keyframes tw{50%{opacity:.2}}
+.sky .cld{animation:cld 90s linear infinite}
+@keyframes cld{from{transform:translateX(var(--cw,250px))}to{transform:translateX(-20px)}}
+html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:translateX(var(--cx))}
+.stg.clear .foes::after{color:#fff;text-shadow:1px 1px 0 #000}
+.stgf .swl{text-shadow:1px 1px 0 #000}
 </style>
 <div class="urge" id="urge" role="dialog" aria-modal="true" aria-label="충동 타이머"></div>
 <div class="dungeon" id="dungeon" role="dialog" aria-modal="true" aria-label="던전"></div>
@@ -1065,9 +1079,43 @@ function foeHTML(w,cls){
 }
 function stgTxt(w){if(w.d>=w.N)return `슬라임 ${w.nS}마리 · 보스 처치`;if(w.d<w.nS)return `남은 슬라임 ${w.nS-w.d} · 보스 1`;return `남은 슬라임 0 · 보스 체력 ${w.bHp}/${w.bMax}`}
 function stgDots(w){return [...Array(w.nS+1)].map((_,i)=>{const bo=i===w.nS,k=bo?w.d>=w.N:i<w.d,c=bo?(w.d>=w.nS&&w.d<w.N):i===w.d;return `<u class="${bo?'b ':''}${k?'k':c?'c':''}"></u>`}).join('')}
+/* 웨이브 배경: 한국 시간 기준 새벽·아침·점심·저녁·밤 */
+function kstHour(){try{return+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'Asia/Seoul'}).format(new Date())%24}catch(e){return(new Date().getUTCHours()+9)%24}}
+function skyKind(h){h=h==null?kstHour():h;return h>=5&&h<7?'dawn':h>=7&&h<11?'morn':h>=11&&h<17?'noon':h>=17&&h<20?'eve':'night'}
+const SKY={
+ dawn:{b:['#1d2547','#323c6a','#565a8c','#8f77a0','#e2a39c'],far:'#3a3a62',near:'#262646',gr:'#181830',gl:'#3a3a62',st:8},
+ morn:{b:['#5fb8f2','#7cc6f5','#9ad3f7','#bfe3f7','#ffe8b8'],far:'#7aa86a',near:'#4d8a4a',gr:'#3b6b34',gl:'#5e9e4c',cl:'#ffffff'},
+ noon:{b:['#2f8ee8','#3d9bee','#4ea8f2','#62b5f5','#7cc3f7'],far:'#5aa35a',near:'#3f8f45',gr:'#357a35',gl:'#58a648',cl:'#ffffff'},
+ eve:{b:['#40285a','#8a3a62','#d4524c','#f47c3a','#ffb347'],far:'#6a2e3e',near:'#43202c',gr:'#24142a',gl:'#4a2a44',cl:'#ffc89a'},
+ night:{b:['#04060e','#070b18','#0b1224','#101a30','#16223c'],far:'#121a2c',near:'#0b111f',gr:'#070b14',gl:'#18223a',st:26}};
+function skySVG(k,W){
+  W=Math.max(120,Math.round(W||240));const S=SKY[k],H=30,r=(x,y,w,h,c,cl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"${cl?` class="${cl}"`:''}/>`;let o='';
+  const bh=[5,5,5,5,4];let y=0;S.b.forEach((c,i)=>{o+=r(0,y,W,bh[i]+.05,c);y+=bh[i]});
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  if(S.st)for(let i=0;i<S.st;i++){const x=Math.floor(rnd()*W),yy=Math.floor(rnd()*15);o+=r(x,yy,1,1,i%4?'#cfd6ff':'#ffffff',i%3===0?'tw':'')}
+  /* 해·달 */
+  if(k==='morn')o+=`<g transform="translate(${Math.round(W*.42)} 6)">${r(1,0,4,6,'#ffd23f')}${r(0,1,6,4,'#ffd23f')}${r(2,1,2,2,'#fff2a8')}</g>`;
+  if(k==='noon')o+=`<g transform="translate(${Math.round(W*.56)} 3)">${r(-1,2,9,1,'#fff6c8')}${r(3,-2,1,9,'#fff6c8')}${r(1,0,5,7,'#ffe14d')}${r(0,1,7,5,'#ffe14d')}${r(2,1,2,2,'#fffbe0')}</g>`;
+  if(k==='eve')o+=`<g transform="translate(${Math.round(W*.7)} 12)">${r(1,0,6,1,'#ff8a3d')}${r(0,1,8,4,'#ff7a2f')}${r(2,1,3,1,'#ffc46b')}</g>${r(Math.round(W*.6),21,Math.round(W*.25),1,'#ffc46b')}${r(Math.round(W*.66),23,Math.round(W*.12),1,'#ffad5a')}`;
+  if(k==='night')o+=`<g transform="translate(${Math.round(W*.72)} 4)">${r(1,0,4,1,'#f1eee6')}${r(0,1,3,4,'#f1eee6')}${r(1,5,4,1,'#f1eee6')}${r(3,1,1,1,'#f1eee6')}</g>`;
+  if(k==='dawn')o+=`<g transform="translate(${Math.round(W*.36)} 6)">${r(1,0,2,1,'#e9e4ff')}${r(0,1,2,3,'#e9e4ff')}${r(1,4,2,1,'#e9e4ff')}</g>${r(0,19,W,1,'#e07a7a')}`;
+  /* 구름 */
+  if(S.cl){const cl=(yy,s,f)=>`<g class="cld" style="--cw:${W+10}px;--cx:${Math.round((W+10)*(1-f)-20*f)}px;animation-duration:${s}s;animation-delay:-${s*f}s">${r(2,yy,6,1,S.cl)}${r(0,yy+1,12,2,S.cl)}${r(8,yy-1,3,1,S.cl)}</g>`;o+=cl(5,90,.35)+cl(9,120,.8)+cl(3,150,.6)}
+  /* 먼 산, 가까운 언덕 (계단식 픽셀) */
+  const ridge=(base,amp,per,ph,c)=>{let x=0;while(x<W){const hh=Math.round(amp*(.5+.5*Math.sin((x+ph)/per))+amp*.35*Math.sin((x+ph)/(per*.37)));o+=r(x,base-hh,4.05,H-base+hh,c);x+=4}};
+  ridge(22,7,13,0,S.far);ridge(25,4,9,40,S.near);
+  /* 땅 */
+  o+=r(0,26,W,4,S.gr)+r(0,26,W,1,S.gl);
+  if(k==='night'||k==='dawn')for(let x=8;x<W;x+=37)o+=r(x,22,1,1,'#ffd27a');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`}
+function skyW(){const e=document.querySelector('.stgf .sky');if(e){const r=e.getBoundingClientRect();if(r.height>0)return r.width*30/r.height}const g=document.querySelector('.stgf');const w=g?g.getBoundingClientRect().width+20:Math.min(innerWidth,1100)-12;return w*30/61}
+function skyFix(){const e=document.querySelector('.stgf .sky');if(e&&Math.abs(+e.dataset.w-skyW())>8)e.outerHTML=skyHTML()}
+function skyHTML(){const k=skyKind(),W=Math.round(skyW());clearTimeout(skyHTML.f);skyHTML.f=setTimeout(skyFix,30);return `<i class="sky sky-${k}" data-k="${k}" data-w="${W}">${skySVG(k,W)}</i>`}
+addEventListener('resize',()=>{clearTimeout(skyHTML.t);skyHTML.t=setTimeout(skyFix,200)});
+setInterval(()=>{const e=document.querySelector('.stgf .sky');if(e&&e.dataset.k!==skyKind())e.outerHTML=skyHTML()},60000);
 function stageHTML(hv){
   const w=hv==null?wave():waveAt(hv);if(!w.N)return'';
-  return `<div class="stg${w.d>=w.N?' clear':''}" id="stg" data-h="${w.d}" data-day="${cur}"><div class="stgh"><span><b id="stgl">${w.d>=w.N?'웨이브 클리어':'오늘의 웨이브'}</b><em class="stgg n" id="stgg">${fmtG(gold())}G</em><button type="button" class="dgbtn" data-act="dungeon">던전</button></span><span id="stgr">${stgTxt(w)}</span></div><div class="stgf"><button type="button" class="hero" id="hero" data-act="forge" aria-label="대장간 열기, 지금 검 +${RPG.sw}">${sprite(HERO,heroPal())}<em class="swl n" style="color:${tierOf(RPG.sw)[2]}">+${RPG.sw}</em></button><div class="foes" id="foes">${foeHTML(w)}</div></div></div>`;
+  return `<div class="stg${w.d>=w.N?' clear':''}" id="stg" data-h="${w.d}" data-day="${cur}"><div class="stgh"><span><b id="stgl">${w.d>=w.N?'웨이브 클리어':'오늘의 웨이브'}</b><em class="stgg n" id="stgg">${fmtG(gold())}G</em><button type="button" class="dgbtn" data-act="dungeon">던전</button></span><span id="stgr">${stgTxt(w)}</span></div><div class="stgf">${skyHTML()}<button type="button" class="hero" id="hero" data-act="forge" aria-label="대장간 열기, 지금 검 +${RPG.sw}">${sprite(HERO,heroPal())}<em class="swl n" style="color:${tierOf(RPG.sw)[2]}">+${RPG.sw}</em></button><div class="foes" id="foes">${foeHTML(w)}</div></div></div>`;
 }
 /* 닌자 돌진: 순식간에 파박 들어가서 베고 돌아오기 (잔상 포함) */
 function ghosts(hero,from,to,n){const st=$('stg');if(!st)return;const a=st.getBoundingClientRect(),h=hero.getBoundingClientRect();const svg=hero.querySelector('svg');if(!svg)return;

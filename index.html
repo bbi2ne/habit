@@ -774,7 +774,7 @@ html.rm .ddb.on b{animation:none}
  <div class="shtop"><button type="button" id="shx">취소</button><h2 id="shh">새 습관</h2><button class="ok">저장</button></div>
  <label class="fl2"><span>이름</span><input class="big" id="shn" maxlength="24" placeholder="예: 독서 20분"></label>
  <label class="fl2"><span>언제, 어디서 할까요? <em class="why">선택</em></span><input class="mid" id="shp" maxlength="40" placeholder="예: 저녁 먹고 바로, 내 방에서"></label>
- <div class="fl2"><span>종류</span><button type="button" class="tg" id="shq" aria-pressed="false"><span>끊기 습관 <em class="why">기본 성공 · 무너진 날만 표시</em></span><i><b></b></i><em>끔</em></button></div>
+ <div class="fl2"><span>종류</span><button type="button" class="tg" id="shq" aria-pressed="false"><span>끊기 습관 <em class="why">참은 날 체크 · 두 번 탭은 무너짐</em></span><i><b></b></i><em>끔</em></button></div>
  <div class="fl2"><span>이름 숨기기</span><button type="button" class="tg" id="shh2" aria-pressed="false"><span>다른 이름으로 보이기</span><i><b></b></i><em>끔</em></button><input class="mid" id="sha" maxlength="16" placeholder="보이는 이름 (비우면 '비밀 습관')" style="margin-top:4px;display:none"></div>
  <div class="fl2 wlrow" id="wlrow"><span>운동로그와 연결 <em class="why">세트 1개 이상이면 자동 체크</em></span><button type="button" class="tg" id="shwl" aria-pressed="false"><span>운동로그 기록으로 자동 체크</span><i><b></b></i><em>끔</em></button></div>
  <label class="fl2"><span>최소 버전 <em class="why">힘든 날용</em></span><input class="mid" id="shm" maxlength="30" placeholder="예: 책 한 쪽, 푸쉬업 1개"></label>
@@ -905,7 +905,7 @@ const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWi
 /* 운동로그 연동: 그날 운동로그에서 세트를 1개 이상 완료하면 연결된 습관이 자동 체크 (저장은 안 하고 계산만) */
 let WK={};
 const BW=["푸쉬업", "푸쉬업 변형", "다이아몬드 푸쉬업", "디클라인 푸쉬업", "아처 푸쉬업", "딥스", "딥스 네거티브", "풀업", "친업", "네거티브 풀업", "인버티드 로우", "스캐풀라 풀업", "슈퍼맨 홀드", "파이크 푸쉬업", "발 올린 파이크 푸쉬업", "벽 핸드스탠드 홀드", "벽 네거티브", "파트 푸쉬업", "벽 풀 레인지 푸쉬업", "프리스탠딩 핸드스탠드 푸쉬업", "핸드스탠드 푸쉬업 (현재 단계)", "견갑 푸쉬업", "프로그 스탠드", "플란체 린", "턱 플란체", "어드밴스드 턱 플란체", "스트래들 플란체", "풀 플란체", "스쿼트", "런지", "불가리안 스플릿 스쿼트", "피스톨 스쿼트", "글루트 브릿지", "카프 레이즈", "노르딕 컬", "플랭크", "할로우 홀드", "행잉 니 레이즈", "행잉 레그 레이즈", "크런치", "서포트 홀드", "턱 엘싯", "한 다리 엘싯", "풀 엘싯", "인버티드 컬", "바디웨이트 트라이셉스 익스텐션", "손목 돌리기", "하이 풀업", "머슬업 네거티브", "머슬업", "인클라인 푸쉬업", "원암 푸쉬업 (인클라인)", "원암 푸쉬업 네거티브", "원암 푸쉬업", "프리스탠딩 핸드스탠드 홀드", "러닝", "걷기", "벽 푸쉬업", "무릎 푸쉬업", "와이드 푸쉬업", "타이프라이터 푸쉬업", "슈도 플란체 푸쉬업", "턱 플란체 푸쉬업", "하프 레이 플란체", "플란체 푸쉬업", "파이크 홀드", "월 워크", "벽 핸드스탠드 숄더 탭", "벽에서 발 떼기", "킥업 연습", "프리스탠딩 5초", "핸드스탠드 워크", "스트래들 프레스", "벤치 딥스", "코리안 딥스", "러시안 딥스", "임파서블 딥스", "데드버그", "사이드 플랭크", "할로우 락", "레그 레이즈", "윈드실드 와이퍼", "토스 투 바", "바닥 서포트 홀드", "브이싯", "드래곤 플래그 네거티브", "드래곤 플래그", "의자 스쿼트", "월 싯", "스텝업", "점프 스쿼트", "싱글 레그 브릿지", "쉬림프 스쿼트", "피스톨 스쿼트 네거티브", "박스 피스톨", "노르딕 컬 네거티브", "높은 인버티드 로우", "인버티드 로우 (무릎)", "발 올린 인버티드 로우", "아처 로우", "원암 로우", "턱 레버 래프트", "턱 프론트 레버", "어드밴스드 턱 프론트 레버", "턱 프론트 레버 로우", "원 레그 프론트 레버", "스트래들 프론트 레버", "풀 프론트 레버", "스킨 더 캣", "턱 백 레버", "어드밴스드 턱 백 레버", "풀 백 레버", "데드 행", "액티브 행", "점프 풀업", "플렉스 행", "와이드 풀업", "엘싯 풀업", "아처 풀업", "타이프라이터 풀업", "원암 풀업 네거티브", "원암 풀업", "프론 Y 레이즈", "밴드 풀 어파트", "밴드 서라터스 펀치", "밴드 페이스 풀", "월 슬라이드", "버드독", "스캐풀라 푸쉬업", "무릎 플랭크", "무릎 사이드 플랭크", "하프 스쿼트", "스탠딩 니 업", "점핑잭", "테이블 로우", "리버스 크런치", "마운틴 클라이머", "네거티브 푸쉬업", "굿모닝", "크로우 포즈", "등 벽 핸드스탠드", "원암 플랭크", "시티드 레그 리프트", "스트래들 엘싯", "킵 스윙", "폴스 그립 행", "스트레이트 바 딥스", "점프 머슬업"];
-const autoIds=k=>{const dx=(days[k]&&days[k].x)||[],tk=todayK();return habits.filter(h=>k>=hStart(h)&&(h.wl&&WK[k]||h.q&&k<=tk&&!dx.includes(h.id))).map(h=>h.id)};
+const autoIds=k=>{const dx=(days[k]&&days[k].x)||[],tk=todayK();return habits.filter(h=>k>=hStart(h)&&(h.wl&&WK[k]||h.q&&k<tk&&!dx.includes(h.id))).map(h=>h.id)};
 const getDay=k=>{let d=days[k]||{done:[],sleep:null,mood:null,memo:''};if(!d.x)d={...d,x:[]};if(!d.sp)d={...d,sp:[]};const au=autoIds(k).filter(id=>!d.done.includes(id));return au.length?{...d,done:[...d.done,...au],x:d.x.filter(i=>!au.includes(i)),auto:au}:d};
 const quitDays=(h,k)=>{let d=parse(k),c=0;const st=hStart(h);for(let i=0;i<4000;i++){const kk=key(d);if(kk<st)break;if(((days[kk]&&days[kk].x)||[]).includes(h.id))break;c++;d.setDate(d.getDate()-1)}return c};
 const isAuto=(k,h)=>{const a=getDay(k).auto;return!!(a&&a.includes(h))};
@@ -1748,7 +1748,7 @@ function relapse(k,h,b0){const d={...getDay(k)};delete d.auto;const raw=days[k]|
   const nd={...(days[k]||{done:[],sleep:null,mood:null,memo:''}),x:was?(raw.x||[]).filter(i=>i!==h.id):[...(raw.x||[]),h.id],done:(raw.done||[]).filter(i=>i!==h.id),sp:(raw.sp||[]).filter(i=>i!==h.id)};
   days[k]=nd;frC=undefined;calcV++;putDay(k,nd);sfx(was?'check':'xmark');toast(was?'취소됨':'괜찮아요. 내일 다시 1일째',1800);render();updXP()}
 function doAct(a,b0,mode){
-  {const kk=b0.dataset.k||cur,qh=habits.find(x=>x.id===b0.dataset.h);if(qh&&qh.q){if(mode!=='x'){toast('꾹: 충동 타이머 · 두 번 탭: 무너짐',1800);sfx('tap');return}relapse(kk,qh,b0);return}
+  {const kk=b0.dataset.k||cur,qh=habits.find(x=>x.id===b0.dataset.h);if(qh&&qh.q){if(mode==='x'){relapse(kk,qh,b0);return}if(isAuto(kk,qh.id)){toast('지난 날은 무너짐 표시가 없으면 참은 걸로 쳐요',2000);sfx('tap');return}}
    if(isAuto(kk,b0.dataset.h)){const w=WK[kk];toast(`운동로그 · ${w.n}세트`,1600);sfx('tap');return}}
   const sel=`[data-act="${a}"][data-h="${CSS.escape(b0.dataset.h)}"]`+(b0.dataset.k?`[data-k="${b0.dataset.k}"]`:'');
   const fb=()=>b0.isConnected?b0:(view.querySelector(sel)||b0);

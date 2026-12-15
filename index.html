@@ -100,7 +100,7 @@ window.FB_MODE=true;
 
 /* 오늘: 한 화면 */
 .td{height:100%;min-height:420px;display:flex;flex-direction:column;padding-top:10px;padding-bottom:10px;gap:10px}
-.dh{display:grid;grid-template-columns:36px minmax(0,1fr) 36px auto;align-items:center;flex:none}
+.dh{display:grid;grid-template-columns:36px auto 36px minmax(0,1fr);align-items:center;flex:none}
 .dh>button{height:44px;font-size:22px;color:var(--mute)}
 .dh b{display:block;font-size:clamp(22px,6.4vw,30px);line-height:1.1;white-space:nowrap}
 .dh small{color:var(--mute);font-size:13px}
@@ -1161,7 +1161,8 @@ let fitCv=null;
 function fitPct(){const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n||!blk)return;
   const br=blk.getBoundingClientRect(),H=br.height,DEPTH=8;const fam=getComputedStyle(n).fontFamily,wt=getComputedStyle(n).fontWeight;
   fitCv=fitCv||document.createElement('canvas');const c=fitCv.getContext('2d');c.font=`${wt} 100px ${fam}`;const m=c.measureText('0123456789%');
-  const asc=m.actualBoundingBoxAscent/100,desc=Math.max(0,m.actualBoundingBoxDescent/100);const fs=Math.max(32,Math.min(innerWidth*.16,84,(H-DEPTH)/(asc+desc)));
+  const asc=m.actualBoundingBoxAscent/100,desc=Math.max(0,m.actualBoundingBoxDescent/100);const pc=n.parentElement,cs=getComputedStyle(pc),aw=pc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-DEPTH,w100=c.measureText('100%').width/100;
+  const fs=Math.max(24,Math.min(innerWidth*.16,84,(H-DEPTH)/(asc+desc),aw/w100));
   n.style.fontSize=fs+'px';n.style.setProperty('--dy','0px');n.style.animation='none';n.style.transform='none';
   const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';n.appendChild(mk);const base=mk.getBoundingClientRect().top;mk.remove();
   n.style.transform='';n.style.animation='';const glyphTop=base-asc*fs;

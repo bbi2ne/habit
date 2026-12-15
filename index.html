@@ -756,6 +756,27 @@ html.rm .ddb.on b{animation:none}
 .empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mute)}
 .empty p{margin:0}
 .empty button{height:48px;padding:0 22px;background:var(--acc);color:var(--onacc);font-weight:700}
+
+/* 읽기 편하게 정리 */
+.h .hnm{font-weight:600;color:var(--ink)}
+.h.on span{color:var(--ink)}
+.h .hnm::after{display:none}
+.h.on{background:color-mix(in srgb,var(--acc) 14%,#0e0e0e)}
+.h.x .hnm{color:var(--mute)}
+.h .hsub{display:block;font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.h .stk b{font-size:13px}
+.stgh{font-size:12px;align-items:center}
+.stgh #stgl{font-size:13px}
+.stgg{font-size:13px}
+.dgbtn{height:22px;font-size:12px;background:none;color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.col .tk{background:none;color:var(--mute);text-align:left;font-weight:500;font-size:12px;padding:0 0 6px;border-bottom:1px solid var(--line);margin:0}
+.col .t2 button.on span{color:var(--ink);text-decoration:none}
+.t2 span::after{display:none}
+.col .ft{background:none;color:var(--ink);padding:10px 0 2px;border-top:1px solid var(--line);margin-top:8px;font-weight:600}
+.col .ft b{color:var(--acc)}
+.col .ft2{padding:2px 0}
+.ed2 .del,.ed button.del{color:var(--mute)}
+.ed2 .del:hover,.ed button.del:hover{color:var(--acc)}
 </style>
 <div class="urge" id="urge" role="dialog" aria-modal="true" aria-label="충동 타이머"></div>
 <div class="dungeon" id="dungeon" role="dialog" aria-modal="true" aria-label="던전"></div>
@@ -1033,9 +1054,9 @@ const waveAt=h=>{const N=nAct(cur),d=Math.min(N,h),nS=Math.max(0,N-2),bMax=Math.
 const wave=()=>{const N=nAct(cur),d=hitsOf(cur),nS=Math.max(0,N-2),bMax=Math.min(2,N);return{N,d,nS,bMax,bHp:Math.max(0,Math.min(bMax,N-d))}};
 function hSub(h,k){
   if(h.q){const rel=((days[k]&&days[k].x)||[]).includes(h.id),n=quitDays(h,k),u=(days[k]&&days[k].u&&days[k].u[h.id])||0;
-    return{mY:false,au:false,html:rel?'<em class="stk rel">무너짐</em> · 두 번 탭하면 취소':`<em class="stk"><b>${n}</b>일째 참는 중</em>${u?` · 충동 ${u}번 이김`:''}`}}
+    return{mY:false,au:false,html:rel?'<em class="stk rel">무너짐</em>':`<em class="stk"><b>${n}</b>일째 참는 중</em>${u?` · 충동 ${u}번 이김`:''}`}}
   const st=stOf(k,h.id),mY=st!=='on'&&missedY(h,k),sk=streak(h,k),au=isAuto(k,h.id),W=WK[k];
-  const sub=au?`운동로그 · ${W.ex.slice(0,2).join(', ')}${W.ex.length>2?' 외 '+(W.ex.length-2):''} · ${W.n}세트`:mY?(h.mini?`어제 놓침 · ${h.mini}만이라도`:'어제 놓침 · 조금이라도'):(h.plan||'');
+  const sub=au?`운동로그 · ${W.ex.slice(0,2).join(', ')}${W.ex.length>2?' 외 '+(W.ex.length-2):''} · ${W.n}세트`:mY?(h.mini?`어제 놓침 · ${h.mini}`:'어제 놓침'):(h.plan||'');
   return{mY,au,html:(sk>=1?`<em class="stk"><b>${sk}</b>일째</em>`:'')+(sk>=1&&sub?' · ':'')+esc(sub)}}
 function foeHTML(w,cls){
   if(w.d>=w.N)return '';

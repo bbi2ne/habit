@@ -791,6 +791,70 @@ html.rm .ddb.on b{animation:none}
 html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:translateX(var(--cx))}
 .stg.clear .foes::after{color:#fff;text-shadow:1px 1px 0 #000}
 .stgf .swl{text-shadow:1px 1px 0 #000}
+
+/* 오늘 화면 새 배치 */
+.tdx{display:grid!important;height:auto!important;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"dh" "bar" "stg" "tq" "hb" "log";gap:10px;align-content:stretch}
+.tdx>.dh{grid-area:dh}.tdx>.bar{grid-area:bar;margin-top:-4px}.tdx>.stg{grid-area:stg}.tdx>.tq{grid-area:tq}.tdx>.hbox{grid-area:hb}.tdx>.log{grid-area:log}.tdx>.wk7{grid-area:wk;display:none}
+.tdx .tq{min-height:0;margin-top:-2px}
+.tdx .tq:empty,.tdx .tq>span:only-child{display:none}
+.tdx .tq .idn,.tdx .tq>p{margin:0}
+.tdx .tq .ddrow{margin:0}
+.tdx .hbox{display:flex;flex-direction:column;align-items:stretch;min-height:0;gap:6px}
+.hbh{display:flex;align-items:center;justify-content:space-between;height:22px;flex:none}
+.hbh>span{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.hbh .hdots{margin:0}
+.tdx .hg{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,4),minmax(46px,56px));gap:0;border-top:1px solid var(--line)}
+.tdx .hg.paged{border-top:1px solid var(--line)}
+.tdx .hpg{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,8),minmax(46px,1fr));gap:0;height:100%}
+.tdx .h{background:none;border-bottom:1px solid var(--line);padding:0 12px 0 10px;gap:12px;container-type:normal}
+.tdx .h>.box{order:-1;width:24px;height:24px}
+.tdx .h>span{flex:1;min-width:0;display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}
+.tdx .h .hnm{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;align-self:auto}
+.tdx .h .hsub{margin:0;flex:none;max-width:52%;text-align:right;font-size:12px}
+.tdx .h.on{background:color-mix(in srgb,var(--acc) 9%,#000);box-shadow:inset 3px 0 0 var(--acc)}
+.tdx .h.x{background:color-mix(in srgb,var(--comp) 8%,#000);box-shadow:inset 3px 0 0 var(--comp)}
+.tdx .h.x .hnm{color:var(--mute)}
+.tdx .h.sp{background:color-mix(in srgb,#ffd23f 10%,#000);outline:0;box-shadow:inset 3px 0 0 #ffd23f}
+.tdx .h.sp::after{display:none}
+.tdx .h:active{background:#141414}
+.tdx .empty{grid-row:1/-1}
+.tdx .log{display:grid;grid-template-columns:136px minmax(0,1fr);gap:4px}
+.tdx .log .memo{grid-column:1/-1;height:42px}
+.tdx .sleep{grid-template-columns:38px minmax(0,1fr) 38px;height:44px}
+.tdx .sleep div{padding-top:0;align-items:center;border-inline:1px solid #000}
+.tdx .sleep .n{font-size:22px;display:flex;align-items:baseline;gap:3px}
+.tdx .sleep .n small{font-size:11px}
+.tdx .sleep .ph{font-family:var(--txt);font-size:13px;color:var(--mute)}
+.tdx .mood{height:44px}
+.tdx .mood button{font-size:13px;border-left:1px solid #000}
+.wk7{gap:4px;align-items:end}
+.wk7 div{flex:1;display:grid;grid-template-rows:64px auto auto;justify-items:center;gap:4px}
+.wk7 i{display:block;width:100%;height:64px;background:var(--pan);position:relative}
+.wk7 i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--r)*100%);background:var(--acc)}
+.wk7 b{font-size:13px;font-weight:800;height:16px}
+.wk7 span{font-size:12px;color:var(--mute)}
+.wk7 .cur span{color:var(--ink);font-weight:700}
+.wk7 .cur i{outline:1px solid var(--ink);outline-offset:2px}
+.wk7 .fu i::after{display:none}
+@media(min-width:900px){
+ .w.tdx{max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;
+  grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"dh hb" "bar hb" "stg hb" "tq hb" "wk hb" "log hb"}
+ .tdx>.wk7{display:flex;margin:8px 0 4px;min-height:0;max-height:260px}
+ .wk7 div{grid-template-rows:minmax(0,1fr) auto auto;height:100%}
+ .wk7 i{height:100%;min-height:40px}
+ .tdx .hbox{padding-top:4px}
+ .tdx .hg{grid-template-rows:repeat(var(--rows,8),minmax(46px,64px))}
+ .tdx .hpg{grid-template-rows:repeat(var(--rows,8),minmax(46px,1fr))}
+}
+
+@media(max-height:700px) and (max-width:899px){
+ .tdx{gap:7px}
+ .tdx .hg{grid-template-rows:repeat(var(--rows,4),minmax(40px,52px))}
+ .tdx .hpg{grid-template-rows:repeat(var(--rows,8),minmax(40px,1fr))}
+ .tdx .sleep,.tdx .mood{height:40px}.tdx .log .memo{height:38px}
+ .tdx .hbh{height:18px}
+}
 </style>
 <div class="urge" id="urge" role="dialog" aria-modal="true" aria-label="충동 타이머"></div>
 <div class="dungeon" id="dungeon" role="dialog" aria-modal="true" aria-label="던전"></div>
@@ -1215,7 +1279,7 @@ function fitPct(){const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n|
   const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';n.appendChild(mk);const base=mk.getBoundingClientRect().top;mk.remove();
   n.style.transform='';n.style.animation='';const glyphTop=base-asc*fs;
   n.style.setProperty('--dy',(br.top-glyphTop)+'px')}
-addEventListener('resize',()=>{if(tab==='today')fitPct()});
+addEventListener('resize',()=>{if(tab==='today')fitPct();clearTimeout(rToday.rz);rToday.rz=setTimeout(()=>{if(tab==='today'&&!(document.activeElement&&document.activeElement.id==='memo'))safeRender()},250)});
 function pgDots(p,n){const d=$('hdots');if(!d)return;d.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',i===p));const t=$('hpgn');if(t)t.textContent=`${p+1} / ${n}`}
 addEventListener('keydown',e=>{if(tab!=='today'||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;const g=$('hgp');if(!g)return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=g.children.length,p=Math.max(0,Math.min(n-1,hPage+(e.key==='ArrowRight'?1:-1)));g.scrollTo({left:g.clientWidth*p,behavior:RM.matches?'auto':'smooth'})}});
@@ -1571,22 +1635,30 @@ function ddRow(){const n=ddLeft();if(n==null)return idn?`<p class="idn">${esc(id
 function rToday(){
   const d=getDay(cur),dt=parse(cur),isT=cur===todayK();
   const A=actH(cur),done=doneN(cur),pct=A.length?Math.round(done/A.length*100):0;
-  const s=d.sleep==null?'<small style="font-family:var(--txt);font-size:14px;font-weight:400;color:var(--mute)">눌러서 입력</small>':d.sleep.toFixed(1);
-  return `<div class="w td">
+  const s=d.sleep==null?'<small class="ph">수면</small>':`${d.sleep.toFixed(1)}<small>시간</small>`;
+  const tileOf=h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}${isSp(cur,h.id)?' sp':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(dn(h))}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`};
+  let list,pager='';
+  if(!A.length)list=`<div class="hg"><div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div></div>`;
+  else if(A.length<=PER)list=`<div class="hg" style="--rows:${A.length}">${A.map(tileOf).join('')}</div>`;
+  else{const P=[];for(let x=0;x<A.length;x+=PER)P.push(A.slice(x,x+PER));
+    list=`<div class="hg paged" id="hgp" style="--rows:${PER}">${P.map((p,pi)=>`<div class="hpg" aria-label="${pi+1}쪽">${p.map(tileOf).join('')}</div>`).join('')}</div>`;
+    pager=`<div class="hdots" id="hdots">${P.map((p,pi)=>`<button type="button" data-act="pg" data-i="${pi}" aria-label="${pi+1}쪽" aria-current="${pi===0}"><i></i></button>`).join('')}<span class="n" id="hpgn">1 / ${P.length}</span></div>`}
+  const wk=[];{const e=parse(cur);for(let i=6;i>=0;i--){const x=new Date(e);x.setDate(e.getDate()-i);const k=key(x),n=nAct(k),r=n?doneN(k)/n:0,fu=parse(k)>endToday();wk.push(`<div class="${k===cur?'cur':''}${fu||!n?' fu':''}"><i style="--r:${fu||!n?0:r}"></i><b class="n">${fu||!n?'':Math.round(r*100)}</b><span>${WD[x.getDay()]}</span></div>`)}}
+  return `<div class="w td tdx">
   <div class="dh"><button data-act="prev" aria-label="이전 날">‹</button>
   <div><b>${dt.getMonth()+1}월 ${dt.getDate()}일 ${WD[dt.getDay()]}</b><small>${isT?'오늘':`${dt.getFullYear()}년`} · <span id="tcnt">${done}</span> / ${A.length} 완료</small></div>
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n${pct>=100?' full':''}" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
-  <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>${stageHTML()}${ddRow()}
-  ${(()=>{const tileOf=h=>{const st=stOf(cur,h.id),hs=hSub(h,cur);return `<button class="h${st?' '+st:''}${hs.mY?' mis':''}${hs.au?' au':''}${isSp(cur,h.id)?' sp':''}" data-act="tog" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><span><b class="hnm">${esc(dn(h))}</b>${hs.html?`<small class="hsub">${hs.html}</small>`:''}</span><i class="box">${CHECK}</i></button>`};
-    if(!A.length)return `<div class="hg"><div class="empty"><p>${habits.length?'이날은 습관 없음':'습관 없음'}</p><button data-act="new">습관 추가</button></div></div>`;
-    if(A.length<=PER)return `<div class="hg" style="--rows:${Math.ceil(A.length/2)}">${A.map(tileOf).join('')}</div>`;
-    const P=[];for(let x=0;x<A.length;x+=PER)P.push(A.slice(x,x+PER));
-    return `<div class="hg paged" id="hgp">${P.map((p,pi)=>`<div class="hpg" aria-label="${pi+1}쪽">${p.map(tileOf).join('')}</div>`).join('')}</div>
-    <div class="hdots" id="hdots">${P.map((p,pi)=>`<button type="button" data-act="pg" data-i="${pi}" aria-label="${pi+1}쪽" aria-current="${pi===0}"><i></i></button>`).join('')}<span class="n" id="hpgn">1 / ${P.length}</span></div>`})()}
-  <div class="row"><span>수면</span><div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span>${d.sleep==null?'':'<small>시간</small>'}</div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div></div>
-  <div class="row"><span>기분</span><div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div></div>
-  <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
+  <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>
+  ${stageHTML()}
+  <div class="tq">${ddRow()||'<span></span>'}</div>
+  <div class="wk7" aria-label="최근 7일">${wk.join('')}</div>
+  <section class="hbox"><div class="hbh"><span>습관</span>${pager}</div>${list}</section>
+  <div class="log">
+   <div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span></div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div>
+   <div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div>
+   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
+  </div>
   </div>`;
 }
 
@@ -1781,7 +1853,9 @@ function render(anim){
   ro.disconnect();animCharts=!!anim&&!RM.matches;
   const pst=$('stg'),prevH=pst&&pst.dataset.day===cur&&tab==='today'?+pst.dataset.h:null;
   const st=view.scrollTop,gs=$('gs')?.scrollLeft,ovs=$('ovs')?.scrollLeft,wd=$('wd')?.scrollLeft;
+  if(tab==='today')PER=8;
   view.innerHTML=tab==='today'?rToday():tab==='month'?rMonth():tab==='week'?rWeek():tab==='year'?rYear():rEdit();
+  if(tab==='today'){let g=0;while(view.scrollHeight>view.clientHeight+1&&PER>4&&g++<6){PER--;view.innerHTML=rToday()}}
   $('topw').classList.toggle('wide',tab!=='today'&&tab!=='edit');
   if(tab==='today'){const g=$('hgp');if(g){const n=g.children.length;hPage=Math.min(hPage,n-1);g.scrollLeft=g.clientWidth*hPage;pgDots(hPage,n);
       g.addEventListener('scroll',()=>{const p=Math.round(g.scrollLeft/Math.max(1,g.clientWidth));if(p!==hPage){hPage=p;pgDots(p,n);sfx('soft')}},{passive:true})}
@@ -1842,7 +1916,7 @@ function doAct(a,b0,mode){
     return}
 }
 const tapQ={};
-const PER=8;let hPage=0;
+let PER=8;let hPage=0;
 /* 꾹 누르기 = 슈퍼 체크 (다시 꾹 누르면 일반 체크로) */
 let lpT=null,lpEl=null,lpX=0,lpY=0,lpFired=0;
 view.addEventListener('pointerdown',e=>{const b=e.target.closest('.h[data-act=tog],.t2 button[data-act=wtog]');if(!b)return;lpEl=b;lpX=e.clientX;lpY=e.clientY;b.classList.add('lp');

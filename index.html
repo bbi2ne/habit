@@ -793,7 +793,7 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .stgf .swl{text-shadow:1px 1px 0 #000}
 
 /* 오늘 화면 새 배치 */
-.tdx{display:grid!important;height:auto!important;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"dh" "bar" "stg" "tq" "hb" "log";gap:10px;align-content:stretch}
+.tdx{display:grid!important;height:auto!important;min-height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"dh" "bar" "tq" "hb" "log";gap:10px;align-content:stretch}
 .tdx>.dh{grid-area:dh}.tdx>.bar{grid-area:bar;margin-top:-4px}.tdx>.stg{grid-area:stg}.tdx>.tq{grid-area:tq}.tdx>.hbox{grid-area:hb}.tdx>.log{grid-area:log}.tdx>.wk7{grid-area:wk;display:none}
 .tdx .tq{min-height:0;margin-top:-2px}
 .tdx .tq:empty,.tdx .tq>span:only-child{display:none}
@@ -838,8 +838,8 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .wk7 .fu i::after{display:none}
 @media(min-width:900px){
  .w.tdx{max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:28px;
-  grid-template-rows:auto auto auto auto minmax(0,1fr) auto;
-  grid-template-areas:"dh hb" "bar hb" "stg hb" "tq hb" "wk hb" "log hb"}
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"dh hb" "bar hb" "tq hb" "wk hb" "log hb"}
  .tdx>.wk7{display:flex;margin:8px 0 4px;min-height:0;max-height:260px}
  .wk7 div{grid-template-rows:minmax(0,1fr) auto auto;height:100%}
  .wk7 i{height:100%;min-height:40px}
@@ -855,6 +855,14 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
  .tdx .sleep,.tdx .mood{height:40px}.tdx .log .memo{height:38px}
  .tdx .hbh{height:18px}
 }
+
+/* 달성률 단순하게 */
+.tdx #tpct{font-size:40px!important;font-weight:800;color:var(--ink);text-shadow:none!important;animation:none;letter-spacing:-.02em;line-height:1}
+.tdx #tpct.full{color:var(--acc);text-shadow:none!important}
+.tdx #tpct small{font-size:.5em;color:var(--mute);font-weight:700;margin-left:2px}
+.tdx #tpct.bump3{animation:pop .4s cubic-bezier(.3,.7,.3,1.4)!important}
+.tdx .dh .pc{align-self:center}
+.tdx>.tq{margin-top:2px}
 </style>
 <div class="urge" id="urge" role="dialog" aria-modal="true" aria-label="충동 타이머"></div>
 <div class="dungeon" id="dungeon" role="dialog" aria-modal="true" aria-label="던전"></div>
@@ -1270,7 +1278,7 @@ function safeRender(){const now=performance.now();if(now<busyUntil){clearTimeout
 function goldFx(el,n){const st=$('stg');if(!st||!el)return;const a=st.getBoundingClientRect(),b=el.getBoundingClientRect();const f=document.createElement('span');f.className='gfx n';f.textContent='+'+n+'G';f.style.cssText=`left:${b.left-a.left+b.width/2}px;top:${b.top-a.top-4}px`;st.appendChild(f);setTimeout(()=>f.remove(),1300);setTimeout(()=>{const g=$('stgg');if(g){g.textContent=fmtG(gold())+'G';repop(g,'pop')}},500)}
 /* 달성률 숫자: 보이는 숫자 높이(입체 두께 포함)를 왼쪽 날짜 묶음 높이와 맞추고 같은 선에 놓기 */
 let fitCv=null;
-function fitPct(){const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n||!blk)return;
+function fitPct(){return;const n=$('tpct'),blk=document.querySelector('.dh>div');if(!n||!blk)return;
   const br=blk.getBoundingClientRect(),H=br.height,DEPTH=8;const fam=getComputedStyle(n).fontFamily,wt=getComputedStyle(n).fontWeight;
   fitCv=fitCv||document.createElement('canvas');const c=fitCv.getContext('2d');c.font=`${wt} 100px ${fam}`;const m=c.measureText('0123456789%');
   const asc=m.actualBoundingBoxAscent/100,desc=Math.max(0,m.actualBoundingBoxDescent/100);const pc=n.parentElement,cs=getComputedStyle(pc),aw=pc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-DEPTH,w100=c.measureText('100%').width/100;
@@ -1285,8 +1293,8 @@ addEventListener('keydown',e=>{if(tab!=='today'||/INPUT|TEXTAREA/.test((document
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=g.children.length,p=Math.max(0,Math.min(n-1,hPage+(e.key==='ArrowRight'?1:-1)));g.scrollTo({left:g.clientWidth*p,behavior:RM.matches?'auto':'smooth'})}});
 let killQ=null;
 function playKills(a,b){clearTimeout(killQ);let i=a;const step=()=>{const st=$('stg');if(!st||i>=b||st.dataset.day!==cur)return;GD=0;updStage(i,i+1);i++;killQ=setTimeout(step,1150)};killQ=setTimeout(step,250)}
-function updStage(d0,d1,sup){busyUntil=performance.now()+(sup?2600:1900);
-  const st=$('stg');if(!st)return;const w=waveAt(d1),foes=$('foes');st.dataset.h=d1;
+function updStage(d0,d1,sup){const st=$('stg');if(!st)return;busyUntil=performance.now()+(sup?2600:1900);
+ const w=waveAt(d1),foes=$('foes');st.dataset.h=d1;
   const fin=()=>{const g=$('stgg');if(g)g.textContent=fmtG(gold())+'G';st.classList.toggle('clear',d1>=w.N);$('stgl').textContent=d1>=w.N?'웨이브 클리어':'오늘의 웨이브';$('stgr').textContent=stgTxt(w)};
   if(d1<d0){if(d0-d1>2||!foes){const t=document.createElement('div');t.innerHTML=stageHTML();if(t.firstElementChild)st.replaceWith(t.firstElementChild);return}foes.innerHTML=foeHTML(w,'spawn');fin();return}
   if(d1===d0){fin();return}
@@ -1423,7 +1431,7 @@ function openUrge(h){urgeH=h;let st=0;try{const o=JSON.parse(localStorage.getIte
   $('ugq').onclick=()=>{try{localStorage.removeItem('trk1urge')}catch(e){}u.classList.remove('show');clearInterval(urgeIv);sfx('tap')};
   $('ugo').onclick=()=>{try{localStorage.removeItem('trk1urge')}catch(e){}clearInterval(urgeIv);const k=todayK(),raw=days[k]||{done:[],x:[],sp:[],sleep:null,mood:null,memo:''};const uu={...(raw.u||{})};uu[h.id]=(uu[h.id]||0)+1;
     const nd={...raw,u:uu};days[k]=nd;putDay(k,nd);u.classList.remove('show');render();updXP();
-    celebrate([{type:'urge',kicker:'충동 극복',big:'+30',title:`오늘 ${uu[h.id]}번째 이김`,sub:'+30 XP · +30G'}])};
+    celebrate([{type:'urge',kicker:'충동 극복',big:'+30',title:`오늘 ${uu[h.id]}번째 이김`,sub:'+30 XP'}])};
 }
 
 /* ---------- 던전: 무한의 탑 (공격 탭 + 막기 타이밍) ---------- */
@@ -1650,7 +1658,6 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n${pct>=100?' full':''}" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>
-  ${stageHTML()}
   <div class="tq">${ddRow()||'<span></span>'}</div>
   <div class="wk7" aria-label="최근 7일">${wk.join('')}</div>
   <section class="hbox"><div class="hbh"><span>습관</span>${pager}</div>${list}</section>

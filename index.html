@@ -54,7 +54,7 @@ window.FB_MODE=true;
     auth.getRedirectResult().catch(e=>{window.FB_ERR=e&&e.code});
     window.fbLogin=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
       try{await auth.signInWithPopup(p)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))await auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c)){const m=document.getElementById('fberr');if(m)m.textContent='로그인 실패 ('+c+')'}}};
-    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge','solo-workout-log-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   }).catch(()=>{clearTimeout(to);fail()});
   window.fbLogin=window.fbLogin||(()=>{const m=document.getElementById('fberr');if(m)m.textContent='불러오는 중이에요. 잠시 후 다시 눌러 주세요'});
 })();
@@ -805,6 +805,7 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .hbh{display:flex;align-items:center;justify-content:space-between;height:22px;flex:none}
 .hbh>span{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 .hbh .hdots{margin:0}
+.tolog{font-size:12px;font-weight:700;color:var(--acc);text-decoration:none;padding:12px 0 12px 16px;margin:-12px 0}
 .tdx .hg{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,4),minmax(46px,56px));gap:0;border-top:1px solid var(--line)}
 .tdx .hg.paged{border-top:1px solid var(--line)}
 .tdx .hpg{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,8),minmax(46px,1fr));gap:0;height:100%}
@@ -1018,6 +1019,10 @@ function saveAcc(){try{localStorage.setItem('trk1idn',idn);localStorage.setItem(
 const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 /* 운동로그 연동: 그날 운동로그에서 세트를 1개 이상 완료하면 연결된 습관이 자동 체크 (저장은 안 하고 계산만) */
 let WK={};
+/* 운동로그 두 곳(예전 운동로그, 새 운동 기록)을 날짜별로 합침 */
+const WKS=[{},{}];
+function setWK(i,W){WKS[i]=W;const M={};for(const S of WKS)for(const k in S){const m=M[k]||(M[k]={n:0,ex:[]});m.n+=S[k].n;S[k].ex.forEach(e=>{if(!m.ex.includes(e))m.ex.push(e)})}
+  if(JSON.stringify(M)===JSON.stringify(WK))return;WK=M;calcV++;safeRender();updXP()}
 const BW=["푸쉬업", "푸쉬업 변형", "다이아몬드 푸쉬업", "디클라인 푸쉬업", "아처 푸쉬업", "딥스", "딥스 네거티브", "풀업", "친업", "네거티브 풀업", "인버티드 로우", "스캐풀라 풀업", "슈퍼맨 홀드", "파이크 푸쉬업", "발 올린 파이크 푸쉬업", "벽 핸드스탠드 홀드", "벽 네거티브", "파트 푸쉬업", "벽 풀 레인지 푸쉬업", "프리스탠딩 핸드스탠드 푸쉬업", "핸드스탠드 푸쉬업 (현재 단계)", "견갑 푸쉬업", "프로그 스탠드", "플란체 린", "턱 플란체", "어드밴스드 턱 플란체", "스트래들 플란체", "풀 플란체", "스쿼트", "런지", "불가리안 스플릿 스쿼트", "피스톨 스쿼트", "글루트 브릿지", "카프 레이즈", "노르딕 컬", "플랭크", "할로우 홀드", "행잉 니 레이즈", "행잉 레그 레이즈", "크런치", "서포트 홀드", "턱 엘싯", "한 다리 엘싯", "풀 엘싯", "인버티드 컬", "바디웨이트 트라이셉스 익스텐션", "손목 돌리기", "하이 풀업", "머슬업 네거티브", "머슬업", "인클라인 푸쉬업", "원암 푸쉬업 (인클라인)", "원암 푸쉬업 네거티브", "원암 푸쉬업", "프리스탠딩 핸드스탠드 홀드", "러닝", "걷기", "벽 푸쉬업", "무릎 푸쉬업", "와이드 푸쉬업", "타이프라이터 푸쉬업", "슈도 플란체 푸쉬업", "턱 플란체 푸쉬업", "하프 레이 플란체", "플란체 푸쉬업", "파이크 홀드", "월 워크", "벽 핸드스탠드 숄더 탭", "벽에서 발 떼기", "킥업 연습", "프리스탠딩 5초", "핸드스탠드 워크", "스트래들 프레스", "벤치 딥스", "코리안 딥스", "러시안 딥스", "임파서블 딥스", "데드버그", "사이드 플랭크", "할로우 락", "레그 레이즈", "윈드실드 와이퍼", "토스 투 바", "바닥 서포트 홀드", "브이싯", "드래곤 플래그 네거티브", "드래곤 플래그", "의자 스쿼트", "월 싯", "스텝업", "점프 스쿼트", "싱글 레그 브릿지", "쉬림프 스쿼트", "피스톨 스쿼트 네거티브", "박스 피스톨", "노르딕 컬 네거티브", "높은 인버티드 로우", "인버티드 로우 (무릎)", "발 올린 인버티드 로우", "아처 로우", "원암 로우", "턱 레버 래프트", "턱 프론트 레버", "어드밴스드 턱 프론트 레버", "턱 프론트 레버 로우", "원 레그 프론트 레버", "스트래들 프론트 레버", "풀 프론트 레버", "스킨 더 캣", "턱 백 레버", "어드밴스드 턱 백 레버", "풀 백 레버", "데드 행", "액티브 행", "점프 풀업", "플렉스 행", "와이드 풀업", "엘싯 풀업", "아처 풀업", "타이프라이터 풀업", "원암 풀업 네거티브", "원암 풀업", "프론 Y 레이즈", "밴드 풀 어파트", "밴드 서라터스 펀치", "밴드 페이스 풀", "월 슬라이드", "버드독", "스캐풀라 푸쉬업", "무릎 플랭크", "무릎 사이드 플랭크", "하프 스쿼트", "스탠딩 니 업", "점핑잭", "테이블 로우", "리버스 크런치", "마운틴 클라이머", "네거티브 푸쉬업", "굿모닝", "크로우 포즈", "등 벽 핸드스탠드", "원암 플랭크", "시티드 레그 리프트", "스트래들 엘싯", "킵 스윙", "폴스 그립 행", "스트레이트 바 딥스", "점프 머슬업"];
 const autoIds=k=>{const dx=(days[k]&&days[k].x)||[],tk=todayK();return habits.filter(h=>k>=hStart(h)&&(h.wl&&WK[k]||h.q&&k<tk&&!dx.includes(h.id))).map(h=>h.id)};
 const getDay=k=>{let d=days[k]||{done:[],sleep:null,mood:null,memo:''};if(!d.x)d={...d,x:[]};if(!d.sp)d={...d,sp:[]};const au=autoIds(k).filter(id=>!d.done.includes(id));return au.length?{...d,done:[...d.done,...au],x:d.x.filter(i=>!au.includes(i)),auto:au}:d};
@@ -1667,7 +1672,7 @@ function rToday(){
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>
   <div class="tq">${ddRow()||'<span></span>'}</div>
   <div class="wk7" aria-label="최근 7일">${wk.join('')}</div>
-  <section class="hbox"><div class="hbh"><span>습관</span>${pager}</div>${list}</section>
+  <section class="hbox"><div class="hbh"><span>습관</span>${pager}${window.FB_MODE?'<a class="tolog" href="log/">운동 기록</a>':''}</div>${list}</section>
   <div class="log">
    <div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span></div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div>
    <div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div>
@@ -2050,9 +2055,13 @@ sync.textContent='이 기기에만 저장';
         const W={};(o&&Array.isArray(o.sessions)?o.sessions:[]).forEach(se=>{if(!se||typeof se.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(se.date))return;
           let n=0;const ex=[];(se.items||[]).forEach(it=>{const c=(it.sets||[]).filter(x=>x&&x.done).length;if(c){n+=c;const e=nm[it.exId]||'운동';if(!ex.includes(e))ex.push(e)}});
           if(n){const w=W[se.date]||(W[se.date]={n:0,ex:[]});w.n+=n;ex.forEach(e=>{if(!w.ex.includes(e))w.ex.push(e)})}});
-        const ch=JSON.stringify(W)!==JSON.stringify(WK);WK=W;if(ch)calcV++;
-        if(ch){safeRender();updXP()}}catch(e){}
-    },()=>{})}catch(e){}}
+        setWK(0,W)}catch(e){}
+    },()=>{})}catch(e){}
+    /* 새 운동 기록 앱(log/)의 기록: 하루에 문서 하나 */
+    try{db.collection('ht/'+id+'/w').onSnapshot(sn=>{const W={};
+      sn.docs.forEach(s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s.id))return;const v=s.data();let n=0;const ex=[];
+        (v&&Array.isArray(v.items)?v.items:[]).forEach(it=>{const c=it&&Array.isArray(it.s)?it.s.length:0;if(c){n+=c;ex.push(String(it.n||'운동'))}});if(n)W[s.id]={n,ex}});
+      setWK(1,W)},()=>{})}catch(e){}}
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
     db.collection(base).onSnapshot(snap=>{
       clearTimeout(to);

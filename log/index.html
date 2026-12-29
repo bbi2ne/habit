@@ -108,7 +108,8 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 .two .tr span{visibility:hidden}.two .tr b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .none{color:var(--mute);font-size:14px;padding-top:8px}
 .lh{display:flex;align-items:center;margin-top:6px;height:40px}.lh h2{margin:0;flex:1;font-size:16px;letter-spacing:-.2px}
-.lh button{height:40px;padding:0 0 0 16px;font-size:14px;font-weight:600;color:var(--mute)}
+#snd[aria-pressed=false]{opacity:.55}
+.lh button{height:40px;padding:0 0 0 14px;font-size:14px;font-weight:600;color:var(--mute)}
 #memo.has::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hot);margin-left:4px;vertical-align:middle}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .sets button{min-width:46px;height:44px;padding:0 12px;border-radius:11px;border:1px solid #3a3a3d;font-weight:600}
@@ -152,7 +153,7 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 <div id="stage" tabindex="0" role="group" aria-label="운동 고르기, 좌우로 넘기기"><div id="amb"><i></i><i></i></div><canvas id="spot"></canvas><div id="ring"></div></div>
 <div class="ctl"><button id="rl" aria-label="이전 운동">‹</button><div id="dots" aria-hidden="true"></div><button id="rr" aria-label="다음 운동">›</button></div>
 <button class="go" id="log">기록하기</button>
-<div class="lh"><h2 id="lt">오늘 한 운동</h2><button id="memo">메모</button><button id="add">운동 추가</button></div>
+<div class="lh"><h2 id="lt">오늘 한 운동</h2><button id="snd">소리 켬</button><button id="memo">메모</button><button id="add">운동 추가</button></div>
 <section id="list"></section>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 </main>
@@ -478,7 +479,7 @@ function now_(){
   const x=Math.min(spin.p.length-1,(spin.a.currentTime||0)/spin.dt),i=Math.floor(x),j=Math.min(i+1,spin.p.length-1);
   return[mix(spin.p[i],spin.p[j],x-i),(spin.p[j]-spin.p[i])/spin.dt*1000];
 }
-function halt(){const q=now_();if(spin){const a=spin.all;spin=null;for(const x of a){x.onfinish=null;x.cancel()}cancelAnimationFrame(raf)}rot=q[0];return q}
+function halt(){const q=now_();if(spin){spin.tm?.forEach(clearTimeout);const a=spin.all;spin=null;for(const x of a){x.onfinish=null;x.cancel()}cancelAnimationFrame(raf)}rot=q[0];return q}
 // 멈출 때까지의 궤적을 한 번에 계산해 넘긴다
 function glide(to,v0){
   const[p0,v1]=halt();let p=p0,v=v0??v1;goal=to;
@@ -490,6 +491,7 @@ function glide(to,v0){
   cards.forEach((c,i)=>{const L=P.map(p=>look(i,p));far(c,L.every(l=>l.o===1));all.push(c.animate(L.map(l=>({transform:l.t})),o));if(!c._far)all.push(c._soft.animate(L.map(l=>({opacity:l.o})),o))});
   all.push($('spot').animate(P.map(p=>({opacity:lamp(p)})),o));
   spin.a=all[0];order(p0);
+  spin.tm=[];for(let i=1;i<P.length;i++)if(Math.round(P[i])!==Math.round(P[i-1])){const n=mod(Math.round(P[i]),names.length);spin.tm.push(setTimeout(()=>sfx('tick',n),i*dt))}
   all[0].onfinish=()=>{spin=null;cancelAnimationFrame(raf);place()};
   const f=()=>{if(!spin)return;order(now_()[0]);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);
   front(Math.sign(to-p0)||1);
@@ -521,6 +523,7 @@ function roll(el,a,b){
   const f=t=>{const k=Math.min(1,(t-t0)/650),e=1-(1-k)**3,v=a+(b-a)*e;el.textContent=k<1?(dec?v.toFixed(1):String(Math.round(v))):fmt(b);if(k<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f);
 }
 function burst(txt){
+  sfx('done');
   if(calm.matches)return;const fm=cards.find(c=>c.hasAttribute('data-front'))?._man;fm?.rate(1.9);setTimeout(()=>fm?.rate(1),1600);
   const st=$('stage'),c=tone(sel),add=(cls,frames,o,t='')=>{const e=document.createElement('span');e.className=cls;e.textContent=t;e.style.setProperty('--c',c[0]);st.append(e);e.animate(frames,{fill:'both',...o}).onfinish=()=>e.remove()};
   cards.find(x=>x.hasAttribute('data-front'))?.querySelector('.fg').animate([{transform:'scale(1)'},{transform:'scale(1.09)',offset:.3},{transform:'scale(1)'}],{duration:620,easing:'cubic-bezier(.3,.7,.2,1)'});
@@ -545,7 +548,7 @@ let drag=null;
     if(!drag||!e.isPrimary)return;
     if(!drag.on){if(Math.abs(px(e)-drag.x)<6)return;halt();drag.on=skip=true;drag.x=px(e);drag.r=rot;drag.h=[[e.timeStamp,px(e)]];try{st.setPointerCapture(e.pointerId)}catch{}return}
     drag.h.push([e.timeStamp,px(e)]);while(drag.h.length>2&&e.timeStamp-drag.h[0][0]>90)drag.h.shift();
-    rot=drag.r-(px(e)-drag.x)/(CW*.78);
+    const r0=Math.round(rot);rot=drag.r-(px(e)-drag.x)/(CW*.78);if(Math.round(rot)!==r0)sfx('tick',mod(Math.round(rot),names.length));
     if(!wait)wait=requestAnimationFrame(()=>{wait=0;if(drag)place()});
   });
   const end=e=>{
@@ -557,7 +560,7 @@ let drag=null;
   st.addEventListener('click',e=>{
     if(skip){skip=false;return}
     const c=e.target.closest('.cd');if(!c)return;
-    if(c.hasAttribute('data-front'))logSheet(item(sel));else toName(c.dataset.n);
+    if(c.hasAttribute('data-front')){sfx('tap');logSheet(item(sel))}else toName(c.dataset.n);
   });
   st.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')turn(-1);else if(e.key==='ArrowRight')turn(1);else if((e.key==='Enter'||e.key===' ')&&e.target===st){e.preventDefault();logSheet(item(sel))}});
   $('rl').onclick=()=>turn(-1);$('rr').onclick=()=>turn(1);
@@ -585,10 +588,52 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('mode').onclick=()=>{month=!month;cur=day;drawCal();if(!calm.matches)$('cal').animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})};
 $('today').onclick=()=>go(now());
 
+/* ---------- 효과음: 습관 트래커와 같은 마림바 소리 ---------- */
+let AC=null,OUT=null,snd=true;
+try{snd=(localStorage.getItem('solo-snd')??localStorage.getItem('trk1snd'))!=='0'}catch{}
+function wake(){
+  if(!snd)return;
+  try{
+    if(!AC){
+      AC=new(window.AudioContext||window.webkitAudioContext)();
+      const lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain(),cp=AC.createDynamicsCompressor(),mg=AC.createGain();
+      lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;dl.delayTime.value=.13;fb.gain.value=.22;wet.gain.value=.16;
+      cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.18;mg.gain.value=1.7;
+      OUT=AC.createGain();OUT.gain.value=3.2;OUT.connect(lp);lp.connect(cp);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(cp);cp.connect(mg);mg.connect(AC.destination);
+    }
+    if(AC.state!=='running')AC.resume().catch(()=>{});
+  }catch{}
+}
+for(const e of['pointerdown','touchend','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+const SCALE=[523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5];
+function sfx(name,p=0){
+  if(!snd||!AC||!OUT)return;
+  try{
+    const t0=AC.currentTime+.01;
+    const bell=(f,at,dur,vol)=>{for(const[m,a]of[[1,1],[2,.18],[3.01,.05]]){const o=AC.createOscillator(),g=AC.createGain(),t=t0+at;o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur/(m>1?2.2:1));o.connect(g).connect(OUT);o.start(t);o.stop(t+dur+.05)}};
+    if(name==='tick')bell(SCALE[p%SCALE.length],0,.16,.045);
+    else if(name==='tap')bell(784,0,.14,.045);
+    else if(name==='tab')bell(1046.5,0,.12,.035);
+    else if(name==='up')bell(880,0,.12,.04);
+    else if(name==='down')bell(659.3,0,.12,.04);
+    else if(name==='check'){bell(784,0,.35,.1);bell(1046.5,.07,.5,.08)}
+    else if(name==='undo'){bell(659.3,0,.25,.07);bell(523.3,.06,.35,.06)}
+    else if(name==='del'){bell(523.3,0,.3,.07);bell(392,.09,.4,.065)}
+    else if(name==='done'){[523.3,659.3,784,1046.5].forEach((f,i)=>bell(f,i*.09,.9,.075));[1046.5,1318.5,1568].forEach(f=>bell(f,.42,1.3,.035))}
+  }catch{}
+}
+const sndUI=()=>{$('snd').textContent=snd?'소리 켬':'소리 끔';$('snd').setAttribute('aria-pressed',snd)};
+$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('solo-snd',snd?'1':'0')}catch{}sndUI();if(snd){wake();sfx('check')}};sndUI();
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||b.matches('.cd,.del,#rl,#rr,#snd')||b.closest('#toast'))return;
+  const a=b.dataset.a;if(b.matches('.big')&&a!=='close')return;
+  sfx(a==='up'?'up':a==='dn'?'down':b.closest('#cal')?'tab':'tap');
+},true);
+
 /* ---------- 되돌리기 ---------- */
 let tt,undo=null;
 function toast(msg,k,old){undo=()=>{commit(k,old);draw()};$('toast').firstElementChild.textContent=msg;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)}
-$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.();undo=null};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;sfx('undo');undo?.();undo=null};
 
 /* ---------- 시트 ---------- */
 const dlg=$('dlg');let onClick=null;
@@ -647,8 +692,8 @@ function editSet(i,j){
     const a=b.dataset.a;if(b.dataset.f)return bump(b,x.u);
     const old=clone(get(k)),d=clone(old),y=d.items.find(q=>q.n===x.n),at=y?y.s.findIndex(q=>q.i===s.i):-1;
     if(at<0)return dlg.close();
-    if(a==='ok'){const r=num(inp('r').value);if(!r)return inp('r').focus();if(x.u==='km'){const p=pace(inp('p').value);if(p===null)return inp('p').focus();if(p)y.s[at].p=p;else delete y.s[at].p}y.s[at].r=r;if(x.k)y.s[at].w=num(inp('w').value)??0;commit(k,d)}
-    if(a==='rm'){y.s.splice(at,1);commit(k,d);toast('세트를 지웠어요',k,old)}
+    if(a==='ok'){const r=num(inp('r').value);if(!r)return inp('r').focus();if(x.u==='km'){const p=pace(inp('p').value);if(p===null)return inp('p').focus();if(p)y.s[at].p=p;else delete y.s[at].p}y.s[at].r=r;if(x.k)y.s[at].w=num(inp('w').value)??0;commit(k,d);sfx('check')}
+    if(a==='rm'){y.s.splice(at,1);commit(k,d);sfx('del');toast('세트를 지웠어요',k,old)}
     dlg.close();draw();
   };
 }
@@ -656,7 +701,7 @@ function history_(x){
   const k=day,n=x.n,i=get(k).items.findIndex(y=>y.n===n),rows=Object.keys(S.days).sort().reverse().map(d=>({d,x:S.days[d].items.find(q=>q.n===n&&q.s.length)})).filter(r=>r.x);
   const all=rows.flatMap(r=>r.x.s),u=esc(x.u);
   sheet(n,(x.s.length?`<div class="sets num">${x.s.map((s,j)=>`<button data-a="set" data-j="${j}" aria-label="${j+1}세트 고치기">${esc(setTxt(x,s))}</button>`).join('')}<button data-a="more">+ 추가</button></div>`:'')+(rows.length?`<div class="fig num"><div><span class="m s">${x.u==='km'?'최장 거리':'한 세트 최고'}</span><b>${fmt(Math.max(...all.map(s=>s.r)))}${u}</b></div><div><span class="m s">${x.u==='km'?'최고 페이스':'하루 최고'}</span><b>${x.u==='km'?(all.some(s=>s.p)?pc(Math.min(...all.filter(s=>s.p).map(s=>s.p))):'-'):fmt(Math.max(...rows.map(r=>amt(r.x))))+un(x)}</b></div><div><span class="m s">기록한 날</span><b>${rows.length}일</b></div></div>`+rows.slice(0,200).map(r=>`<div class="hr num"><div>${md(r.d)} ${W[dt(r.d).getDay()]}<div class="m">${esc(r.x.s.map(s=>setTxt(r.x,s)).join(', '))}</div></div><div>${fmt(amt(r.x))}${esc(un(x))}</div></div>`).join(''):'<p class="m">아직 기록이 없어요</p>'),i<0?'':`<button class="del" data-a="rm" style="margin:0">${BASE.some(b=>b.n===n)?'이날 기록 지우기':'이날 목록에서 빼기'}</button>`);
-  onClick=b=>{if(b.dataset.a==='set')return editSet(i,+b.dataset.j);if(b.dataset.a==='more')return logSheet(x);const old=clone(get(k)),d=clone(old);d.items=d.items.filter(q=>q.n!==n);commit(k,d);dlg.close();draw();toast(n+' 지웠어요',k,old)};
+  onClick=b=>{if(b.dataset.a==='set')return editSet(i,+b.dataset.j);if(b.dataset.a==='more')return logSheet(x);const old=clone(get(k)),d=clone(old);d.items=d.items.filter(q=>q.n!==n);commit(k,d);sfx('del');dlg.close();draw();toast(n+' 지웠어요',k,old)};
 }
 $('add').onclick=()=>{
   const k=day,use={},pick=new Map();let nu='개',nk=0;
@@ -679,7 +724,7 @@ $('add').onclick=()=>{
     if(a==='p')pick.has(n)?pick.delete(n):pick.set(n,find(n));
     if(a==='x'){S.custom=S.custom.filter(x=>x.n!==n);pick.delete(n);saveCustom()}
     if(a==='new'){const x={n:q.value.trim(),u:nu,k:nk};if(!x.n)return;S.custom.unshift(x);saveCustom();pick.set(x.n,x);q.value='';nu='개';nk=0}
-    if(a==='ok'){const d=clone(get(k));for(const x of pick.values())if(x&&!d.items.some(y=>y.n===x.n))d.items.push({n:x.n,u:x.u,k:x.k,s:[]});commit(k,d);dlg.close();draw();return toName([...pick.keys()].at(-1))}
+    if(a==='ok'){const d=clone(get(k));for(const x of pick.values())if(x&&!d.items.some(y=>y.n===x.n))d.items.push({n:x.n,u:x.u,k:x.k,s:[]});commit(k,d);sfx('check');dlg.close();draw();return toName([...pick.keys()].at(-1))}
     paint();
   };
 };

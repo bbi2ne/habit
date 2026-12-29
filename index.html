@@ -54,7 +54,7 @@ window.FB_MODE=true;
     auth.getRedirectResult().catch(e=>{window.FB_ERR=e&&e.code});
     window.fbLogin=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
       try{await auth.signInWithPopup(p)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))await auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c)){const m=document.getElementById('fberr');if(m)m.textContent='로그인 실패 ('+c+')'}}};
-    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge','solo-workout-log-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge','trk1gls','solo-workout-log-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   }).catch(()=>{clearTimeout(to);fail()});
   window.fbLogin=window.fbLogin||(()=>{const m=document.getElementById('fberr');if(m)m.textContent='불러오는 중이에요. 잠시 후 다시 눌러 주세요'});
 })();
@@ -866,6 +866,12 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .tdx #tpct.bump3{animation:pop .4s cubic-bezier(.3,.7,.3,1.4)!important}
 .tdx .dh .pc{align-self:center}
 .tdx>.tq{margin-top:2px}
+.gls{display:flex;width:100%;margin-top:10px;padding:8px 0;background:var(--pan);text-align:center}
+.gls span{flex:1 1 0;min-width:0;padding:0 4px;border-left:1px solid #000}.gls span:first-child{border:0}
+.gls b,.gls small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.gls b{font-size:13px;font-weight:700;color:var(--ink)}.gls small{font-size:11px;color:var(--mute)}
+.glin{display:grid;gap:4px}
+@media(max-height:700px) and (max-width:899px){.gls{margin-top:7px;padding:5px 0}}
 </style>
 <div class="urge" id="urge" role="dialog" aria-modal="true" aria-label="충동 타이머"></div>
 <div class="dungeon" id="dungeon" role="dialog" aria-modal="true" aria-label="던전"></div>
@@ -1015,7 +1021,11 @@ function applyAcc(c){if(!/^#[0-9a-f]{6}$/i.test(c))return;acc=c.toLowerCase();co
    const cr=parseInt(cc.slice(1,3),16),cg=parseInt(cc.slice(3,5),16),cb=parseInt(cc.slice(5,7),16);
    st.setProperty('--comp',cc);st.setProperty('--oncomp',(.2126*cr+.7152*cg+.0722*cb)/255>.45?'#000':'#fff')}try{localStorage.setItem('trk1acc',acc)}catch(e){}}
 applyAcc(acc);
-function saveAcc(){try{localStorage.setItem('trk1idn',idn);localStorage.setItem('trk1dd',JSON.stringify(dd));localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1');if(obDone)localStorage.setItem('trk1ob','1')}catch(e){}if(!db)return;clearTimeout(timers.s);timers.s=setTimeout(()=>db.doc(base+'/settings').set({acc,idn,ob:obDone,dd,fs,fsd:true}).catch(()=>{}),400)}
+// 목표 4칸: 첫 단어는 굵게, 나머지는 아래 줄에 작게
+let goals=['벌크업 어깨 넓히기','자세 좌우 맞추기','피부 꾸준히 관리','교정 3년 안에'];
+const goalsOf=a=>[0,1,2,3].map(i=>String(a[i]||'').slice(0,24));
+try{const a=JSON.parse(localStorage.getItem('trk1gls')||'null');if(Array.isArray(a))goals=goalsOf(a)}catch(e){}
+function saveAcc(){try{localStorage.setItem('trk1gls',JSON.stringify(goals));localStorage.setItem('trk1idn',idn);localStorage.setItem('trk1dd',JSON.stringify(dd));localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1');if(obDone)localStorage.setItem('trk1ob','1')}catch(e){}if(!db)return;clearTimeout(timers.s);timers.s=setTimeout(()=>db.doc(base+'/settings').set({acc,idn,ob:obDone,dd,fs,fsd:true,goals}).catch(()=>{}),400)}
 const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
 /* 운동로그 연동: 그날 운동로그에서 세트를 1개 이상 완료하면 연결된 습관이 자동 체크 (저장은 안 하고 계산만) */
 let WK={};
@@ -1652,6 +1662,7 @@ function ddLeft(){if(!dd.d)return null;return Math.round((parse(dd.d)-parse(toda
 function ddTxt(n){return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)}
 function ddRow(){const n=ddLeft();if(n==null)return idn?`<p class="idn">${esc(idn)}</p>`:'';
   return `<div class="ddrow">${idn?`<p class="idn">${esc(idn)}</p>`:'<span></span>'}<button type="button" class="ddb${n===0?' on':n<0?' past':''}" data-act="ddgo">${dd.n?`<span>${esc(dd.n)}</span>`:''}<b class="n">${ddTxt(n)}</b></button></div>`}
+function goalRow(){const g=goals.filter(Boolean);return g.length?`<button type="button" class="gls" data-act="glgo" aria-label="목표 고치기">${g.map(t=>{const i=t.indexOf(' ');return `<span><b>${esc(i<0?t:t.slice(0,i))}</b>${i<0?'':`<small>${esc(t.slice(i+1))}</small>`}</span>`}).join('')}</button>`:''}
 function rToday(){
   const d=getDay(cur),dt=parse(cur),isT=cur===todayK();
   const A=actH(cur),done=doneN(cur),pct=A.length?Math.round(done/A.length*100):0;
@@ -1670,7 +1681,7 @@ function rToday(){
   <button data-act="next" aria-label="다음 날">›</button>
   <div class="pc"><span class="n${pct>=100?' full':''}" id="tpct" data-to="${pct}" data-suf="%">${pct}%</span></div></div>
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>
-  <div class="tq">${ddRow()||'<span></span>'}</div>
+  <div class="tq">${(ddRow()+goalRow())||'<span></span>'}</div>
   <div class="wk7" aria-label="최근 7일">${wk.join('')}</div>
   <section class="hbox"><div class="hbh"><span>습관</span>${pager}${window.FB_MODE?'<a class="tolog" href="log/">운동 기록</a>':''}</div>${list}</section>
   <div class="log">
@@ -1851,6 +1862,8 @@ function rEdit(){
   <p class="note">이름을 눌러 수정</p>
   <p class="lbl" style="margin-top:28px"><span>되고 싶은 나</span></p>
   <input class="idin" id="idn" maxlength="40" value="${esc(idn)}" placeholder="예: 나는 매일 몸을 단련하는 사람이다">
+  <p class="lbl" style="margin-top:28px" id="glsec"><span>목표</span></p>
+  <div class="glin">${goals.map((t,i)=>`<input class="idin" data-gl="${i+1}" maxlength="24" value="${esc(t)}" placeholder="예: 벌크업 70kg까지" aria-label="목표 ${i+1}">`).join('')}</div>
   <p class="lbl" style="margin-top:28px" id="ddsec"><span>디데이</span>${dd.d?`<em class="n" id="ddv">${ddTxt(ddLeft())}</em>`:''}</p>
   <div class="ddin"><input class="idin" id="ddn" maxlength="30" value="${esc(dd.n)}" placeholder="예: 플란체 성공"><input class="idin" type="date" id="ddd" value="${dd.d}"></div>
   ${dd.d?'<button type="button" class="dddel" data-act="dddel">디데이 지우기</button>':''}
@@ -2014,12 +2027,14 @@ view.addEventListener('click',e=>{
     fs=todayK();fsDone=true;fsCut();frC=undefined;calcV++;cache();saveAcc();sfx('level');toast('오늘부터 다시 1일째',1800);render(true);updXP();return}
   if(a==='fsundo'){if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 되살려요';sfx('tap');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='이전 기록 되살리기'}},2500);return}
     fs='';saveAcc();sfx('tap');toast('이전 기록을 불러와요',1400);setTimeout(()=>location.reload(),900);return}
+  if(a==='glgo'){sfx('tab');go('edit');setTimeout(()=>{const x=$('glsec');if(x)x.scrollIntoView({block:'center'})},60);return}
   if(a==='ddgo'){sfx('tab');go('edit');setTimeout(()=>{const x=$('ddsec');if(x)x.scrollIntoView({block:'center'})},60);return}
   if(a==='dddel'){sfx('del');dd={n:'',d:''};saveAcc();render(true);return}
   if(a==='copy'){navigator.clipboard.writeText(JSON.stringify({habits,days},null,1)).then(()=>toast('복사됨'),()=>toast('복사 실패'));return}
 });
 view.addEventListener('input',e=>{
   const t=e.target;
+  if(t.dataset.gl){goals[t.dataset.gl-1]=t.value.trim();saveAcc();return}
   if(t.id==='idn'){idn=t.value.trim();saveAcc();return}
   if(t.id==='ddn'){dd.n=t.value.trim().slice(0,30);saveAcc();return}
   if(t.id==='ddd'){const had=!!dd.d;dd.d=/^\d{4}-\d{2}-\d{2}$/.test(t.value)?t.value:'';saveAcc();if(had!==!!dd.d){render(true);return}const v=$('ddv');if(v&&dd.d)v.textContent=ddTxt(ddLeft());return}
@@ -2070,7 +2085,7 @@ sync.textContent='이 기기에만 저장';
         const sid=s.id,v=s.data();if(!v)return;
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;if(x.q===true)o.q=true;if(x.hide===true)o.hide=true;if(typeof x.al==='string'&&x.al)o.al=x.al.slice(0,16);return o});habitsKnown=true}}
         else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,eco:+v.eco||0,dg:Math.max(0,+v.dg||0),bestF:Math.max(0,+v.bestF|0),scroll:Math.max(0,+v.scroll|0),useScroll:v.useScroll!==false,dun:v.dun&&typeof v.dun.d==='string'?{d:v.dun.d,u:+v.dun.u|0}:null,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
-        else if(sid==='settings'){if(v.ob===true)obDone=true;if(v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs){const was=fs;fs=v.fs;try{localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1')}catch(_){}if(!fs&&was){location.reload();return}fsCut();frC=undefined;calcV++}if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40);if(v.dd&&typeof v.dd==='object'&&!(document.activeElement&&/^dd[nd]$/.test(document.activeElement.id))){dd={n:String(v.dd.n||'').slice(0,30),d:/^\d{4}-\d{2}-\d{2}$/.test(v.dd.d||'')?v.dd.d:''};try{localStorage.setItem('trk1dd',JSON.stringify(dd))}catch(_){}}}
+        else if(sid==='settings'){if(v.ob===true)obDone=true;if(v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs){const was=fs;fs=v.fs;try{localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1')}catch(_){}if(!fs&&was){location.reload();return}fsCut();frC=undefined;calcV++}if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40);if(Array.isArray(v.goals)&&!(document.activeElement&&document.activeElement.dataset.gl)){goals=goalsOf(v.goals);try{localStorage.setItem('trk1gls',JSON.stringify(goals))}catch(_){}}if(v.dd&&typeof v.dd==='object'&&!(document.activeElement&&/^dd[nd]$/.test(document.activeElement.id))){dd={n:String(v.dd.n||'').slice(0,30),d:/^\d{4}-\d{2}-\d{2}$/.test(v.dd.d||'')?v.dd.d:''};try{localStorage.setItem('trk1dd',JSON.stringify(dd))}catch(_){}}}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!(fs&&k<fs)&&!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;calcV++;cache();

@@ -153,7 +153,7 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 <div id="stage" tabindex="0" role="group" aria-label="운동 고르기, 좌우로 넘기기"><div id="amb"><i></i><i></i></div><canvas id="spot"></canvas><div id="ring"></div></div>
 <div class="ctl"><button id="rl" aria-label="이전 운동">‹</button><div id="dots" aria-hidden="true"></div><button id="rr" aria-label="다음 운동">›</button></div>
 <button class="go" id="log">기록하기</button>
-<div class="lh"><h2 id="lt">오늘 한 운동</h2><button id="snd">소리 켬</button><button id="goal">목표</button><button id="memo">메모</button><button id="add">운동 추가</button></div>
+<div class="lh"><h2 id="lt">오늘 한 운동</h2><button id="snd">소리 켬</button><button id="memo">메모</button><button id="add">운동 추가</button></div>
 <section id="list"></section>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 </main>
@@ -171,7 +171,6 @@ dialog[open]::backdrop{background:rgba(0,0,0,.65)}
 .dh button{height:44px;padding:0 12px;color:var(--mute)}
 .db{padding:4px 18px 18px;overflow-y:auto;overscroll-behavior:contain}
 .df{padding:10px 18px calc(24px + env(safe-area-inset-bottom))}
-.gh{margin:18px 0 4px;font-size:17px;letter-spacing:-.2px}.gh:first-child{margin-top:4px}.gi{margin:0;padding:3px 0;color:#c4c4c8;overflow-wrap:anywhere}
 .q{width:100%;height:48px;border:0;border-radius:12px;background:var(--s2);padding:0 14px}
 .pk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;border-bottom:1px solid var(--line);text-align:left}
 .pk .ck{width:24px;height:24px;border-radius:50%;border:2px solid #48484b;flex:none}
@@ -227,8 +226,8 @@ const MV={'비대칭 교정':['Y 레이즈','밴드 풀 어파트','월 슬라�
 const START={'개':10,'초':20,'분':10,'km':3},STEP={'개':1,'초':5,'분':1,'km':.5};
 
 const LS='solo-workout-log-v1';
-let S={days:{},custom:[],goal:'',dirty:{}};
-try{const o=JSON.parse(localStorage.getItem(LS));if(o&&o.days)S={days:o.days,custom:o.custom||[],goal:o.goal||'',dirty:o.dirty||{}}}catch{}
+let S={days:{},custom:[],dirty:{}};
+try{const o=JSON.parse(localStorage.getItem(LS));if(o&&o.days)S={days:o.days,custom:o.custom||[],dirty:o.dirty||{}}}catch{}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
 
 let day=now(),seen=now(),month=false,cur=day;
@@ -249,7 +248,6 @@ function commit(k,d){
   keep();later(k);
 }
 function saveCustom(){S.dirty.custom={del:[],v:(S.dirty.custom?.v||0)+1};keep();later('custom')}
-function saveGoal(t){S.goal=t;S.dirty.goal={del:[],v:(S.dirty.goal?.v||0)+1};keep();later('goal')}
 function later(k){clearTimeout(timer[k]);timer[k]=setTimeout(()=>push(k),350)}
 async function push(k){
   if(!col||!ready||busy[k]||!S.dirty[k])return;
@@ -257,7 +255,6 @@ async function push(k){
   try{
     const ref=col.doc(k);
     if(k==='custom')await ref.set({list:clone(S.custom)});
-    else if(k==='goal')await ref.set({text:S.goal});
     else if(S.days[k])await ref.set(clone(S.days[k]));
     else await ref.delete();
     ok=true;fail=false;
@@ -291,10 +288,9 @@ function receive(snap){
   const was=JSON.stringify([S.days,S.custom]),next={};
   for(const q of snap.docs){
     if(q.id==='custom'){if(!S.dirty.custom)S.custom=clone(q.data().list||[]);else if(!ready){const h=new Set(S.custom.map(x=>x.n));S.custom=[...clone(q.data().list||[]).filter(x=>!h.has(x.n)),...S.custom]}}
-    else if(q.id==='goal'){if(!S.dirty.goal)S.goal=String(q.data().text||'')}
     else if(/^\d{4}-\d\d-\d\d$/.test(q.id))next[q.id]=good(q.data());
   }
-  for(const k in S.dirty)if(k!=='custom'&&k!=='goal'){const d=merge(next[k],S.days[k],S.dirty[k].del);if(blank(d))delete next[k];else next[k]=d}
+  for(const k in S.dirty)if(k!=='custom'){const d=merge(next[k],S.days[k],S.dirty[k].del);if(blank(d))delete next[k];else next[k]=d}
   S.days=next;ready=true;slow=false;keep();note();pushAll();
   if(was!==JSON.stringify([S.days,S.custom]))draw();
 }
@@ -581,16 +577,6 @@ document.addEventListener('pointerdown',e=>{if(month&&!e.target.closest('#calbox
 const num=(v,max=9999)=>{const n=parseFloat(String(v).replace(',','.'));return n>=0?Math.min(max,+n.toFixed(1)):null};
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)history_(item(b.dataset.n))});
 $('log').onclick=()=>logSheet(item(sel));
-// 목표: '- '로 시작하는 줄은 항목, 나머지는 제목
-function goalEdit(){
-  sheet('목표',`<textarea class="q" id="gt" style="height:46dvh;padding:12px 14px;resize:none;display:block" maxlength="3000" aria-label="목표" placeholder="벌크업&#10;- 70kg까지"></textarea>`,'<button class="big" data-a="ok">저장</button>');
-  $('gt').value=S.goal;onClick=()=>{saveGoal($('gt').value.trim());sfx('check');S.goal?goalView():dlg.close()};
-}
-function goalView(){
-  sheet('목표',S.goal.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^[-•·]\s*/.test(l)?`<p class="gi">${esc(l.replace(/^[-•·]\s*/,''))}</p>`:`<h3 class="gh">${esc(l)}</h3>`).join(''),'<button class="big" data-a="ed">고치기</button>');
-  onClick=goalEdit;
-}
-$('goal').onclick=()=>S.goal?goalView():goalEdit();
 $('memo').onclick=()=>{
   const k=day;sheet('메모','<textarea id="mt" class="q" style="height:150px;padding:12px 14px;resize:none;line-height:1.5" maxlength="2000" aria-label="메모" placeholder="컨디션, 아픈 곳 등"></textarea>','<button class="big" data-a="close">완료</button>');
   $('mt').value=get(k).memo||'';onClick=null;

@@ -815,9 +815,6 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .hbh{display:flex;align-items:center;justify-content:space-between;height:22px;flex:none}
 .hbh>span{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 .hbh .hdots{margin:0}
-.hbh:has(.tolog){height:44px}
-.tolog{display:flex;align-items:center;height:42px;padding:0 18px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
-.tolog:active{transform:scale(.96)}
 .tdx .hg{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,4),minmax(46px,56px));gap:0;border-top:1px solid var(--line)}
 .tdx .hg.paged{border-top:1px solid var(--line)}
 .tdx .hpg{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,8),minmax(46px,1fr));gap:0;height:100%}
@@ -835,6 +832,10 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .tdx .empty{grid-row:1/-1}
 .tdx .log{display:grid;grid-template-columns:136px minmax(0,1fr);gap:4px}
 .tdx .log .memo{grid-column:1/-1;height:42px}
+.tdx .log .tolog+.memo{grid-column:2;height:44px}
+.tolog{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 12px;background:var(--pan);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background-color .2s}
+.tolog svg{width:9px;height:14px;color:var(--acc)}
+.tolog:active,.tolog.go{background:color-mix(in srgb,var(--acc) 18%,#0e0e0e)}
 .tdx .sleep{grid-template-columns:38px minmax(0,1fr) 38px;height:44px}
 .tdx .sleep div{padding-top:0;align-items:center;border-inline:1px solid #000}
 .tdx .sleep .n{font-size:22px;display:flex;align-items:baseline;gap:3px}
@@ -868,7 +869,7 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
  .tdx .hg{grid-template-rows:repeat(var(--rows,4),minmax(40px,52px))}
  .tdx .hpg{grid-template-rows:repeat(var(--rows,8),minmax(40px,1fr))}
  .tdx .sleep,.tdx .mood{height:40px}.tdx .log .memo{height:38px}
- .tdx .hbh{height:18px}.tdx .hbh:has(.tolog){height:40px}.tolog{height:38px}
+ .tdx .hbh{height:18px}.tdx .log .tolog,.tdx .log .tolog+.memo{height:38px}
 }
 
 /* 달성률 단순하게 */
@@ -1709,10 +1710,11 @@ function rToday(){
   <div class="bar"><i id="tbar" style="width:${pct}%"></i></div>
   <div class="tq">${(ddRow()+goalRow())||'<span></span>'}</div>
   <div class="wk7" aria-label="최근 7일">${wk.join('')}</div>
-  <section class="hbox"><div class="hbh"><span>습관</span>${pager}${window.FB_MODE?'<a class="tolog" href="log/">운동 기록</a>':''}</div>${list}</section>
+  <section class="hbox"><div class="hbh"><span>습관</span>${pager}</div>${list}</section>
   <div class="log">
    <div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span></div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div>
    <div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div>
+   ${window.FB_MODE?'<a class="tolog" href="log/">운동 기록<svg viewBox="0 0 9 14" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></a>':''}
    <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
   </div>
   </div>`;
@@ -2007,6 +2009,9 @@ function setBonus(k,h){const hb=habits.find(x=>x.id===h);if(!hb)return;const d={
   if(JSON.stringify(gb)===JSON.stringify(d.gb||{}))return;d.gb=gb;days[k]=d;putDay(k,d)}
 const toggle=(k,h,mode)=>{const d={...getDay(k)};const inD=d.done.includes(h),inX=d.x.includes(h);d.sp=d.sp.filter(x=>x!==h);d.done=d.done.filter(x=>x!==h);d.x=d.x.filter(x=>x!==h);if(mode==='x'){if(!inX)d.x.push(h)}else if(!inD&&!inX)d.done.push(h);putDay(k,d);setBonus(k,h);if(!habitsKnown&&db)putHabits()};
 const setSt=(b,st)=>{b.classList.toggle('on',st==='on');b.classList.toggle('x',st==='x');b.setAttribute('aria-pressed',st==='on'?'true':st==='x'?'mixed':'false')};
+/* 바로 넘어가면 소리가 잘려서, 소리를 낸 뒤 잠깐 있다가 이동 */
+view.addEventListener('click',e=>{const a=e.target.closest('.tolog');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();if(a.classList.contains('go'))return;a.classList.add('go');sfx('check');setTimeout(()=>{location.href=a.href},soundOn?240:0)});
+addEventListener('pageshow',()=>document.querySelectorAll('.tolog.go').forEach(a=>a.classList.remove('go')));
 view.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
   const a=b.dataset.act;

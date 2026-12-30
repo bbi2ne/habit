@@ -1,10 +1,11 @@
 {
   "name": "습관 트래커",
   "short_name": "습관",
-  "description": "습관 체크 · 수면 · 기분 · 경험치 · 통계",
+  "description": "습관 체크 · 운동 기록 · 수면 · 기분 · 경험치 · 통계",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#16130f",
   "theme_color": "#16130f",
   "icons": [

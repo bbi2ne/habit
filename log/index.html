@@ -5,19 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>운동 기록</title>
 <meta name="theme-color" content="#ece2cc">
+<script>/* 낮/밤: 두 앱이 같이 씀. 처음에는 밤 */
+window.NIGHT=(()=>{try{return localStorage.getItem('trk1night')!=='0'}catch(e){return true}})();
+window.setNight=v=>{NIGHT=v;document.documentElement.classList.toggle('dark',v);document.querySelector('meta[name=theme-color]').content=v?'#16130f':'#ece2cc'};setNight(NIGHT)</script>
 <meta name="description" content="푸쉬업 · 풀업 · 사레레 · 스쿼트 · 러닝 · 비대칭 교정 기록">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="운동 기록">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon3-192.png">
+<link rel="apple-touch-icon" href="icon3-180.png">
 <script src="../sound.js?v=1"></script>
 <link rel="preload" href="../song.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Song Myung';src:url(../song.woff2) format('woff2');font-display:swap}
-:root{--H:100dvh;--bg:#ece2cc;--s1:#f3ead6;--s2:#e2d6ba;--line:#cbbb98;--ink:#221a10;--mute:#6b5c44;--hot:#b3261e}
+:root{--H:100dvh;--bg:#ece2cc;--s1:#f3ead6;--s2:#e2d6ba;--line:#cbbb98;--ink:#221a10;--mute:#6b5c44;--hot:#b3261e;--frame:#221a10;--paper:url(../hanji.png);--san:url(../san.svg)}
 *{font-synthesis:none}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{color-scheme:light;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Song Myung",serif;overflow-x:clip}
@@ -77,7 +80,7 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 .hb{height:40px;padding:0 14px;border-radius:2px;background:var(--s1);font-size:15px;font-weight:600;flex:none}
 .hb[hidden]{display:none}
 .calbox{position:relative;z-index:60;margin:4px -8px 0;padding:0 8px;border-radius:0;height:104px}
-.calbox.m_{height:104px}.calbox.m_ .pan{background:var(--s1);outline:2px solid var(--ink);box-shadow:inset 0 0 0 2px var(--s1),inset 0 0 0 3px var(--ink)}
+.calbox.m_{height:104px}.calbox.m_ .pan{background:var(--s1);outline:2px solid var(--frame);box-shadow:inset 0 0 0 2px var(--s1),inset 0 0 0 3px var(--frame)}
 .pan{margin:0 -8px;padding:0 8px 6px;border-radius:2px}
 .nav{display:flex;align-items:center;justify-content:space-between;height:32px}
 .nav button{width:44px;height:44px;font-size:22px;color:var(--mute)}
@@ -162,7 +165,7 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 </main>
 
 <style>
-dialog{width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;padding:0;border:0;border-radius:2px;background:var(--s1) url(../hanji.png) 0 0/320px;color:var(--ink);overflow:hidden}
+dialog{width:100%;max-width:560px;max-height:86dvh;margin:auto auto 0;padding:0;border:0;border-radius:2px;background:var(--s1) var(--paper) 0 0/320px;color:var(--ink);overflow:hidden}
 dialog{transform:translateY(100%);transition:transform .42s cubic-bezier(.22,.9,.24,1),display .42s allow-discrete,overlay .42s allow-discrete}
 dialog[open]{display:flex;flex-direction:column;transform:none}
 dialog:not([open]){pointer-events:none}
@@ -206,16 +209,24 @@ dialog[open]::backdrop{background:rgba(34,26,16,.62)}
 .side dialog[open]{transform:rotate(var(--turn)) translate(-50%,-100%)}
 @starting-style{.side dialog[open]{transform:rotate(var(--turn)) translate(-50%,0)}}
 /* ---------- 옛 책 ---------- */
-html{background:var(--bg) url(../hanji.png) 0 0/320px}body{background:none}
-body::before{content:"";position:fixed;inset:auto 0 0;height:46vh;background:url(../san.svg) center bottom/cover no-repeat;pointer-events:none;z-index:-1}
+html{background:var(--bg) var(--paper) 0 0/320px}body{background:none}
+body::before{content:"";position:fixed;inset:auto 0 0;height:46vh;background:var(--san) center bottom/cover no-repeat;pointer-events:none;z-index:-1}
 h1{font-size:30px}
 .hb,.st{box-shadow:inset 0 0 0 1px var(--mute)}
 #stage{background:linear-gradient(transparent,rgba(58,40,16,.4) 26%,rgba(58,40,16,.44) 82%,transparent)}
 .cd{box-shadow:0 8px 18px rgba(40,25,8,.35)}.cl{color:#f7ecd3;padding-bottom:calc(var(--w)*.025)}.cl b{font-size:calc(var(--w)*.1)}
-.wd{border:2px solid var(--ink)}
-.go,.big{background:var(--hot);color:#fbf3e0;border:2px solid var(--ink);box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 0 3px #fbf3e0}
+.wd{border:2px solid var(--frame)}
+.go,.big{background:var(--hot);color:#fbf3e0;border:2px solid var(--frame);box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 0 3px #fbf3e0}
 .cal .on i{background:var(--hot);color:#fbf3e0}.cal .on.has::after{background:var(--ink)}
-dialog{border-top:3px solid var(--ink);box-shadow:inset 0 2px 0 var(--s1),inset 0 3px 0 var(--ink)}
+dialog{border-top:3px solid var(--frame);box-shadow:inset 0 2px 0 var(--s1),inset 0 3px 0 var(--frame)}
+/* ---------- 달밤 ---------- */
+.dark{--bg:#16130f;--s1:#1f1b15;--s2:#2b251b;--line:#393124;--ink:#e8dcc2;--mute:#a59778;--hot:#c23a2c;--frame:#77684b;--paper:url(../hanji-d.png);--san:url(../san-d.svg)}
+.dark body{color-scheme:dark}.dark .q::placeholder{color:#7d7159}
+.dark .cal .now:not(.on) i,.dark .del{color:#e8705c}
+.dark #stage{background:linear-gradient(transparent,rgba(0,0,0,.45) 26%,rgba(0,0,0,.5) 82%,transparent)}
+.dark .man i{background:#efe5cd}.dark .gat{stroke:#c9b88f;stroke-width:1.500}
+.dark #dots i{background:#5f543f}.dark #dots .on,.dark .tr::before{background:var(--c);filter:brightness(1.55)}
+.dark #amb .on{opacity:.3}.dark #toast button{color:var(--hot)}.dark dialog::backdrop{background:rgba(0,0,0,0)}.dark dialog[open]::backdrop{background:rgba(0,0,0,.68)}
 </style>
 <dialog id="dlg"></dialog>
 
@@ -355,42 +366,43 @@ const PEAK=[[[52,86,30],[150,118,36],[248,86,30]],[[4,74,34],[100,66,26],[200,66
 function back(c,n,wide){
   const a=tone(n),g=c.getContext('2d'),W=wide?580:300,H=wide?262:360,z=c.width/W;g.setTransform(z,0,0,z,0,0);
   const X=wide?-140:0,E=X+W,m=wide?0:12,fl=wide?262:304;g.translate(-X,0);
-  g.fillStyle=a[1];g.fillRect(X,0,W,H);
+  g.fillStyle=NIGHT?dim(a[1],.62):a[1];g.fillRect(X,0,W,H);
   g.save();g.beginPath();g.rect(X+m,wide?0:26,W-2*m,fl-(wide?0:26));g.clip();
-  const sky=g.createLinearGradient(0,20,0,250);sky.addColorStop(0,a[0]);sky.addColorStop(1,'#f6eeda');g.fillStyle=sky;g.fillRect(X,0,W,H);
+  const sky=g.createLinearGradient(0,20,0,250);sky.addColorStop(0,NIGHT?dim(a[2],.75):a[0]);sky.addColorStop(1,NIGHT?dim(a[1],.92):'#f6eeda');g.fillStyle=sky;g.fillRect(X,0,W,H);
   const disc=(x,y,r,q)=>{g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-  disc(wide?356:238,wide?52:74,19,'#c2331f');
+  if(NIGHT){const u=wide?356:238,v=wide?52:74,q=g.createRadialGradient(u,v,10,u,v,70);q.addColorStop(0,'rgba(250,232,180,.42)');q.addColorStop(1,'rgba(250,232,180,0)');g.fillStyle=q;g.fillRect(X,0,W,H);disc(u,v,20,'#f6e6b8')}else disc(wide?356:238,wide?52:74,19,'#c2331f');
   PEAK.forEach((R,k)=>{
-    const base=k?262:250,q=g.createLinearGradient(0,base-120,0,base);q.addColorStop(0,rgb(a[1],k?.62:.42));q.addColorStop(1,rgb(a[1],.04));
-    g.fillStyle=q;g.strokeStyle=rgb(a[2],k?.5:.32);g.lineWidth=1.6;g.beginPath();g.moveTo(X-9,base);
+    const base=k?262:250,q=g.createLinearGradient(0,base-120,0,base);q.addColorStop(0,NIGHT?rgb(dim(a[2],k?.55:.8),k?.95:.8):rgb(a[1],k?.62:.42));q.addColorStop(1,NIGHT?rgb(a[2],.25):rgb(a[1],.04));
+    g.fillStyle=q;g.strokeStyle=NIGHT?rgb(a[0],k?.34:.2):rgb(a[2],k?.5:.32);g.lineWidth=1.6;g.beginPath();g.moveTo(X-9,base);
     for(let x=X-9;x<=E+9;x+=4){const u=wide?150+(x-150)*.62:x;let y=0;for(const[cx,h,s]of R)y=Math.max(y,h*Math.exp(-(Math.abs((u-cx)/s)**1.9)));g.lineTo(x,base-y-1.6*Math.sin(x*.19+k))}
     g.stroke();g.lineTo(E+9,base);g.closePath();g.fill();
   });
   // 물결
-  g.fillStyle=rgb(a[0],.95);g.fillRect(X,250,W,60);g.lineWidth=1.3;g.strokeStyle=rgb(a[1],.55);
+  g.fillStyle=NIGHT?dim(a[2],.8):rgb(a[0],.95);g.fillRect(X,250,W,60);g.lineWidth=1.3;g.strokeStyle=NIGHT?rgb(a[0],.3):rgb(a[1],.55);
   for(let r=0;r<4;r++)for(let x=X-20+(r%2)*13;x<E+20;x+=26)for(const s of[12,7.5,3]){g.beginPath();g.arc(x,270+r*11,s,Math.PI,0);g.stroke()}
-  g.fillStyle='#f3e9d2';g.fillRect(X,248,W,9);g.fillStyle=rgb(a[2],.7);g.fillRect(X,247,W,1.6);
+  g.fillStyle=NIGHT?'#1c1610':'#f3e9d2';g.fillRect(X,248,W,9);g.fillStyle=NIGHT?rgb(a[0],.55):rgb(a[2],.7);g.fillRect(X,247,W,1.6);
   g.restore();
   if(!wide){
     g.strokeStyle='#e9d9ae';g.lineWidth=1.2;g.strokeRect(9.5,23.5,281,283);
     g.fillStyle=rgb(a[2],.55);for(const y of[14])for(let x=14;x<300;x+=17){g.beginPath();g.moveTo(x,y-3.4);g.lineTo(x+3.4,y);g.lineTo(x,y+3.4);g.lineTo(x-3.4,y);g.fill()}
     g.fillStyle=rgb(a[2],.32);g.fillRect(0,312,300,48);g.fillStyle='#21150b';g.fillRect(0,0,300,5);g.fillRect(0,355,300,5);
   }
-  if(Object.hasOwn(FIG,n)){const f=FIG[n](.55,.9);if(f.g[1]>0){g.fillStyle='rgba(40,25,8,.28)';g.beginPath();g.ellipse(f.g[0],253,f.g[1],4,0,0,7);g.fill()}if(f.q){g.lineWidth=9;g.strokeStyle='#5a3515';g.save();g.beginPath();g.rect(X+m,0,W-2*m,H);g.clip();g.stroke(new Path2D(f.q));g.restore()}}
-  else{g.fillStyle='#221a10';g.font='400 34px "Song Myung",serif';g.textAlign='center';g.fillText(n.length>8?n.slice(0,7)+'…':n,150,150)}
+  if(Object.hasOwn(FIG,n)){const f=FIG[n](.55,.9);if(f.g[1]>0){g.fillStyle='rgba(40,25,8,.28)';g.beginPath();g.ellipse(f.g[0],253,f.g[1],4,0,0,7);g.fill()}if(f.q){g.lineWidth=9;g.strokeStyle=(NIGHT?'#a8773f':'#5a3515');g.save();g.beginPath();g.rect(X+m,0,W-2*m,H);g.clip();g.stroke(new Path2D(f.q));g.restore()}}
+  else{g.fillStyle=NIGHT?'#efe5cd':'#221a10';g.font='400 34px "Song Myung",serif';g.textAlign='center';g.fillText(n.length>8?n.slice(0,7)+'…':n,150,150)}
 }
 // 머리: 종이색 얼굴에 갓
+const dim=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 const FACE='<circle r="17.5" fill="#f7ecd3" stroke="#17110a" stroke-width="5"/><g fill="#17110a"><circle cx="-9" cy="0" r="2.1"/><circle cx="1" cy="0" r="2.1"/><path d="M-10 7.5Q-7 4.8-4 7Q-1 4.800 2 7.5Q-1 9.500-4 8.200Q-7 9.500-10 7.5z"/></g>',
-  GAT='<path fill="#17110a" d="M-13-12L-10.500-36Q0-39 10.500-36L13-12z"/><ellipse cy="-11.500" rx="36" ry="6" fill="#17110a"/><path d="M-12.500-16Q0-13 12.500-16" stroke="#b3261e" stroke-width="2.6" fill="none"/>';
+  GAT='<path class="gat" fill="#17110a" d="M-13-12L-10.500-36Q0-39 10.500-36L13-12z"/><ellipse class="gat" cy="-11.500" rx="36" ry="6" fill="#17110a"/><path d="M-12.500-16Q0-13 12.500-16" stroke="#b3261e" stroke-width="2.6" fill="none"/>';
 function man(c,n,t,r,w){
   const g=c.getContext('2d'),z=c.width/300,f=FIG[n](t,r);
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(z,0,0,z,0,0);g.lineCap=g.lineJoin='round';
-  const st=(p,w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.stroke(p)},K='#17110a';
-  if(f.q)st(new Path2D(f.q),9,'#5a3515');
+  const st=(p,w,c)=>{g.lineWidth=w;g.strokeStyle=c;g.stroke(p)},K=NIGHT?'#efe5cd':'#17110a',HAT='#17110a';
+  if(f.q)st(new Path2D(f.q),9,(NIGHT?'#a8773f':'#5a3515'));
   st(new Path2D(f.d),13,K);if(f.p){st(new Path2D(f.r),6,K);st(new Path2D(f.p),10,K)}
   g.translate(f.h[0],f.h[1]);g.scale(f.h[3],1);g.rotate(f.h[2]*Math.PI/180);
-  g.fillStyle='#f7ecd3';g.beginPath();g.arc(0,0,17.5,0,7);g.fill();g.lineWidth=5;g.strokeStyle=K;g.stroke();
-  g.fillStyle=K;g.fill(new Path2D('M-13-12L-10-36Q0-39 10-36L13-12z'));g.beginPath();g.ellipse(0,-11.5,36,6,0,0,7);g.fill();
+  g.fillStyle='#f7ecd3';g.beginPath();g.arc(0,0,17.5,0,7);g.fill();g.lineWidth=5;g.strokeStyle=HAT;g.stroke();
+  g.fillStyle=HAT;g.fill(new Path2D('M-13-12L-10-36Q0-39 10-36L13-12z'));g.beginPath();g.ellipse(0,-11.5,36,6,0,0,7);g.fill();
 }
 const segs=q=>(q||'').split('M').slice(1).flatMap(m=>{const p=m.split('L').map(v=>v.split(' ').map(Number));return p.slice(1).map((b,i)=>[p[i],b])});
 function puppet(n,box,scale,ox){
@@ -417,7 +429,7 @@ function blurred(c,sharp,fig,n){
   g.fillStyle='#fff';g.font='400 25px "Song Myung",serif';g.fillText(n,20,338,240);
   for(const w of[150,75,46,75,150]){const b=cv(w,w*1.2);b.getContext('2d').drawImage(a,0,0,b.width,b.height);a=b}
   g=c.getContext('2d');const z=c.width/300;g.setTransform(z,0,0,z,0,0);g.imageSmoothingQuality='high';
-  g.fillStyle='#8a7650';g.fillRect(0,0,300,360);g.drawImage(a,-6,-7,312,374);g.fillStyle='rgba(74,56,30,.42)';g.fillRect(0,0,300,360);
+  g.fillStyle=NIGHT?'#000':'#8a7650';g.fillRect(0,0,300,360);g.drawImage(a,-6,-7,312,374);g.fillStyle=NIGHT?'rgba(12,9,6,.5)':'rgba(74,56,30,.42)';g.fillRect(0,0,300,360);
 }
 // 조명: 가장자리가 부드러운 빛기둥과 바닥 빛
 function light(c){

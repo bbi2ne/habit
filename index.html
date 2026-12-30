@@ -214,6 +214,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 .hb{height:40px;padding:0 14px;border-radius:2px;background:var(--s1);font-size:15px;font-weight:600;flex:none}
 .hb[hidden]{display:none}
+@media (max-width:400px){#back:has(+#today:not([hidden])){display:none}}
 .calbox{position:relative;z-index:60;margin:4px -8px 0;padding:0 8px;border-radius:0;height:104px}
 .calbox.m_{height:104px}.calbox.m_ .pan{background:var(--s1);outline:2px solid var(--frame);box-shadow:inset 0 0 0 2px var(--s1),inset 0 0 0 3px var(--frame)}
 .pan{margin:0 -8px;padding:0 8px 6px;border-radius:2px}
@@ -233,7 +234,7 @@ h1{margin:0;font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.8px}
 </style>
 <header>
   <h1 id="title"></h1>
-  <div style="display:flex;gap:8px;flex:none"><button class="hb" id="today" hidden>오늘</button><button class="hb" id="mode">달력</button></div>
+  <div style="display:flex;gap:8px;flex:none"><button class="hb" id="back">습관</button><button class="hb" id="today" hidden>오늘</button><button class="hb" id="mode">달력</button></div>
 </header>
 <div class="calbox" id="calbox"><div class="pan"><div class="nav"><button id="prev" aria-label="이전">‹</button><span class="m s" id="range"></span><button id="next" aria-label="다음">›</button></div>
 <div class="cal" id="cal"></div></div></div>
@@ -773,7 +774,7 @@ $('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)
 const move=n=>{slide($('cal'),n*40);const c=dt(cur);if(month)c.setMonth(c.getMonth()+n,1);else c.setDate(c.getDate()+7*n);cur=key(c);if(cur>now())cur=now();drawCal()};
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('mode').onclick=()=>{month=!month;cur=day;drawCal();if(!calm.matches)$('cal').animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})};
-$('today').onclick=()=>go(now());
+$('today').onclick=()=>go(now());$('back').onclick=()=>ctx.back();
 
 /* ---------- 효과음: 습관 트래커와 같은 마림바 소리 ---------- */
 Snd.warm.push(...[523.3,587.3,659.3,784,880,1046.5].map(f=>[f,.16]),[784,.14],[880,.12],[659.3,.12],[523.3,.9],[659.3,.9],[784,.9],[1046.5,.9],[1046.5,1.3],[1318.5,1.3],[1568,1.3]);
@@ -926,7 +927,7 @@ return{
 </script>
 <style>
 .tabs{flex:none;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);background:var(--bg)}
-.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .tabs button{height:56px;font-size:15px;color:var(--mute);border-top:3px solid transparent;margin-top:-1px}
 .tabs button[aria-current=page]{color:var(--ink);border-top-color:var(--acc);font-weight:700}
 
@@ -1099,7 +1100,7 @@ svg text{font-family:var(--num)}
 }
 </style>
 <nav class="tabs" aria-label="화면"><div>
-<button data-tab="today">오늘</button><button data-tab="month">월간</button><button data-tab="week">주간</button><button data-tab="year">연간</button><button data-tab="wo">운동</button><button data-tab="edit">항목</button><span class="ind" id="ind"></span>
+<button data-tab="today">오늘</button><button data-tab="week">주간</button><button data-tab="month">월간</button><button data-tab="year">연간</button><button data-tab="edit">항목</button><span class="ind" id="ind"></span>
 </div></nav>
 
 <style>
@@ -1832,7 +1833,7 @@ const timers={},pending=new Set();
 
 try{const c=JSON.parse(localStorage.getItem('trk1')||'null');if(c){if(Array.isArray(c.habits)&&c.habits.length)habits=c.habits;if(c.days)days=c.days}}catch(e){}
 fsCut();
-try{const t=localStorage.getItem('trk1tab');if(['today','month','week','year','wo','edit'].includes(t))tab=t}catch(e){}
+try{const t=localStorage.getItem('trk1tab');if(['today','week','month','year','edit'].includes(t))tab=t}catch(e){}
 if(location.hash==='#log'){tab='wo';try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const cache=()=>{try{localStorage.setItem('trk1',JSON.stringify({habits,days}))}catch(e){}};
 
@@ -2837,8 +2838,8 @@ function rEdit(){
 
 /* 운동 화면은 처음 한 번 만들어 두고, 그다음부터는 보였다 숨겼다만 한다 */
 let WO=null,woOn=false;
-const woGet=()=>WO||(WO=woMount({calm:RM,snd:()=>soundOn,setSnd:v=>{soundOn=v;try{localStorage.setItem('trk1snd',v?'1':'0')}catch(e){}}}));
-const markTab=()=>document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+const woGet=()=>WO||(WO=woMount({back:()=>go('today'),calm:RM,snd:()=>soundOn,setSnd:v=>{soundOn=v;try{localStorage.setItem('trk1snd',v?'1':'0')}catch(e){}}}));
+const markTab=()=>document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.tab===(tab==='wo'?'today':tab))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
 function woSwitch(){
   const on=tab==='wo';if(on===woOn)return on;woOn=on;$('wo').classList.remove('warm');
   document.documentElement.classList.toggle('wo-on',on);if(on){markTab();woGet().show()}else if(WO)WO.hide();return on;
@@ -2858,7 +2859,7 @@ function render(anim){
   if(prevH!=null&&!anim&&tab==='today'){const nh=hitsOf(cur),ns=$('stg');if(ns&&nh>prevH){const t=document.createElement('div');t.innerHTML=stageHTML(prevH);if(t.firstElementChild){ns.replaceWith(t.firstElementChild);playKills(prevH,nh)}}}
   markTab();
   view.scrollTop=st;
-  const ti=['today','month','week','year','wo','edit'].indexOf(tab);$('ind').style.transform=`translateX(${ti*100}%)`;
+  const ti=['today','week','month','year','edit'].indexOf(tab);$('ind').style.transform=`translateX(${ti*100}%)`;
   view.classList.remove('enter');
   if(anim&&!RM.matches){
     void view.offsetWidth;view.classList.add('enter');
@@ -2877,7 +2878,12 @@ function render(anim){
   if(tab==='week'&&wd!=null)$('wd').scrollLeft=wd;
   else if(tab==='week'){const w=$('wd'),t=w.querySelector('h3.t');if(t)w.scrollLeft=t.parentElement.offsetLeft-w.offsetLeft}
 }
-const go=t=>{tab=t;try{localStorage.setItem('trk1tab',tab)}catch(_){};if(tab==='today')cur=todayK();view.scrollTop=0;view.innerHTML='';render(true)};
+/* 운동 화면은 오늘에서 들어가는 화면. 폰의 뒤로 가기로도 나온다 */
+addEventListener('popstate',()=>{if(tab==='wo')go('today')});
+const go=t=>{
+  if(t==='wo'&&tab!=='wo')try{history.pushState({wo:1},'')}catch(_){}
+  else if(t!=='wo'&&tab==='wo'&&history.state&&history.state.wo)setTimeout(()=>{if(tab!=='wo')history.back()},0);
+  tab=t;try{localStorage.setItem('trk1tab',tab==='wo'?'today':tab)}catch(_){};if(tab==='today')cur=todayK();view.scrollTop=0;view.innerHTML='';render(true)};
 
 /* ---------- 이벤트 ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.tab){sfx('tab');go(b.dataset.tab)}});

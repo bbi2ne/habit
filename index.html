@@ -805,7 +805,9 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 .hbh{display:flex;align-items:center;justify-content:space-between;height:22px;flex:none}
 .hbh>span{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em}
 .hbh .hdots{margin:0}
-.tolog{font-size:12px;font-weight:700;color:var(--acc);text-decoration:none;padding:12px 0 12px 16px;margin:-12px 0}
+.hbh:has(.tolog){height:44px}
+.tolog{display:flex;align-items:center;height:42px;padding:0 18px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
+.tolog:active{transform:scale(.96)}
 .tdx .hg{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,4),minmax(46px,56px));gap:0;border-top:1px solid var(--line)}
 .tdx .hg.paged{border-top:1px solid var(--line)}
 .tdx .hpg{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--rows,8),minmax(46px,1fr));gap:0;height:100%}
@@ -856,7 +858,7 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
  .tdx .hg{grid-template-rows:repeat(var(--rows,4),minmax(40px,52px))}
  .tdx .hpg{grid-template-rows:repeat(var(--rows,8),minmax(40px,1fr))}
  .tdx .sleep,.tdx .mood{height:40px}.tdx .log .memo{height:38px}
- .tdx .hbh{height:18px}
+ .tdx .hbh{height:18px}.tdx .hbh:has(.tolog){height:40px}.tolog{height:38px}
 }
 
 /* 달성률 단순하게 */

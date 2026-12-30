@@ -76,7 +76,7 @@ window.FB_MODE=true;
 <style>
 .top{flex:none;padding-top:env(safe-area-inset-top)}
 .top .w{display:flex;align-items:center;justify-content:space-between;gap:14px;height:52px}
-.xp{display:flex;align-items:center;gap:10px;flex:1}
+.xp{display:flex;align-items:center;gap:10px;flex:1;height:100%;text-align:left}
 .xp b{font-size:17px;color:var(--acc);transition:color .3s}
 .xp i{flex:1;max-width:240px;height:6px;background:var(--line);display:block;overflow:hidden}
 .xp u{display:block;height:100%;width:0;background:var(--acc);transition:width .7s cubic-bezier(.2,.75,.2,1)}
@@ -88,7 +88,7 @@ window.FB_MODE=true;
 .top #snd[aria-pressed=false]{color:var(--mute)}
 #view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 </style>
-<header class="top"><div class="w" id="topw"><div class="xp" id="xp" title="경험치"><b class="n" id="lvl">Lv 1</b><i><u id="xpb"></u></i><span id="xpt" class="n">0 / 100 XP</span></div><span id="sync" hidden>불러오는 중</span></div></header>
+<header class="top"><div class="w" id="topw"><button type="button" class="xp" id="xp" aria-haspopup="dialog" aria-label="경험치 보기"><b class="n" id="lvl">Lv 1</b><i><u id="xpb"></u></i><span id="xpt" class="n">0 / 100 XP</span></button><span id="sync" hidden>불러오는 중</span></div></header>
 
 <section id="view"><div class="w"><p style="color:var(--mute);padding:40px 0">기록을 불러오는 중이에요.</p></div></section>
 
@@ -513,7 +513,17 @@ svg text{font-family:var(--num)}
 .xpg .lv{font-size:clamp(48px,12vw,72px);line-height:1;color:var(--acc)}
 .xpg i{display:block;height:10px;background:var(--line);margin:8px 0 6px}
 .xpg i u{display:block;height:100%;background:var(--acc)}
-.enter .xpg i u{animation:gx 1s .3s cubic-bezier(.2,.75,.2,1) both;transform-origin:left}
+.xpop.show .xpg i u{animation:gx 1s .3s cubic-bezier(.2,.75,.2,1) both;transform-origin:left}
+.xpop{position:fixed;inset:0;z-index:14;background:rgba(0,0,0,.78);display:none;place-items:center;padding:24px 16px}
+.xpop.show{display:grid;animation:fade .2s both}
+.xpin{width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:var(--pan);border-top:4px solid var(--acc);padding:6px 16px 18px;animation:rise .3s cubic-bezier(.2,.75,.2,1) both}
+.xph{display:flex;align-items:center;justify-content:space-between;height:48px}
+.xph h2{margin:0;font-size:16px}
+.xph button{height:48px;padding:0 0 0 20px;color:var(--mute);font-size:14px}
+.xpin .rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+.xps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.xps div{padding:10px 0;font-size:12px;color:var(--mute)}
+.xps b{display:block;font-family:var(--num);font-size:20px;line-height:1.3;color:var(--ink)}
 .rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:14px}
 .rules div{background:#141414;padding:10px;font-size:13px;color:var(--mute)}
 .rules b{display:block;font-family:var(--num);font-size:18px;color:var(--ink)}
@@ -902,6 +912,7 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
   <div class="dt2"><input type="number" inputmode="numeric" id="shg" min="1" max="31" placeholder="직접 입력 (비우면 매일)" aria-label="한 달 목표 일수"><span>일</span></div></div>
  <p class="shnote" id="shnote"></p>
 </form></div>
+<div class="xpop" id="xpop" role="dialog" aria-modal="true" aria-labelledby="xpoph"><div class="xpin" id="xpin"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1137,6 +1148,19 @@ function celebrate(ev){
 }
 $('cel').addEventListener('click',closeCel);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeCel()});
+/* 위쪽 경험치 바를 누르면 뜨는 창 */
+function openXP(){
+  const t=totalXP(),L=lvOf(t),y=String(new Date().getFullYear()),ys=allKeys().reduce((a,k)=>k.startsWith(y)?a+dayXP(k):a,0);
+  $('xpin').innerHTML=`<div class="xph"><h2 id="xpoph">경험치</h2><button type="button" id="xpx">닫기</button></div>
+  <div class="xpg"><span class="n lv">Lv ${L.l}</span><div><span class="sub">다음 레벨까지 ${L.need-L.cur} XP</span><i><u style="width:${L.cur/L.need*100}%"></u></i><span class="sub">${L.cur} / ${L.need} XP</span></div></div>
+  <div class="xps"><div>오늘<b>+${dayXP(todayK())}</b></div><div>올해<b>+${ys}</b></div><div>전체<b>${t}</b></div></div>
+  <div class="rules"><div><b>+10</b>항목 하나 체크</div><div><b>+50</b>하루 전부 완료</div><div><b>+5</b>수면 기록</div><div><b>+5</b>기분 기록</div></div>`;
+  $('xpop').classList.add('show');$('xpx').focus({preventScroll:true});sfx('tab');
+}
+function closeXP(){if(!$('xpop').classList.contains('show'))return;$('xpop').classList.remove('show');sfx('tap');$('xp').focus({preventScroll:true})}
+$('xp').addEventListener('click',openXP);
+$('xpop').addEventListener('click',e=>{if(e.target===$('xpop')||e.target.closest('#xpx'))closeXP()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeXP()});
 
 /* 체크 전후 비교 → 경험치, 축하 */
 const habitMonth=(h,k)=>{const d=parse(k),y=d.getFullYear(),m=d.getMonth(),nd=new Date(y,m+1,0).getDate();let c=0;for(let i=1;i<=nd;i++)if(getDay(key(new Date(y,m,i))).done.includes(h))c++;return c};
@@ -1827,8 +1851,6 @@ function rYear(){
    <div><span class="n" data-to="${perfect}" data-suf="">${perfect}</span><small>전부 해낸 날</small></div>
    <div><span class="n" data-to="${best}" data-suf="일">${best}일</span><small>최장 연속 기록</small></div></div>
    <p class="sub" style="margin:8px 0 0">기록한 날 기준</p></div>
-  <div class="p full"><h2><span>경험치</span><span class="sub">올해 +${ks.reduce((a,k)=>a+dayXP(k),0)} XP</span></h2>${(()=>{const t=totalXP(),L=lvOf(t);return `<div class="xpg"><span class="n lv">Lv ${L.l}</span><div><span class="sub">다음 레벨까지 ${L.need-L.cur} XP</span><i><u style="width:${L.cur/L.need*100}%"></u></i><span class="sub">총 <b class="n" style="color:var(--ink)" data-to="${t}" data-suf=" XP">${t} XP</b></span></div></div>`})()}
-   <div class="rules"><div><b>+10</b>항목 하나 체크</div><div><b>+50</b>하루 전부 완료</div><div><b>+5</b>수면 기록</div><div><b>+5</b>기분 기록</div></div></div>
   <div class="p full"><h2><span>1년 기록</span></h2>
    <div class="cal12">${[...Array(12)].map((_,m)=>{
      const first=new Date(yr,m,1),nd=new Date(yr,m+1,0).getDate(),o=(first.getDay()+6)%7;

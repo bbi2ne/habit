@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="../sound.js?v=1"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--H:100dvh;--bg:#000;--s1:#161617;--s2:#262628;--line:#2c2c2e;--ink:#f5f5f5;--mute:#9a9a9f;--hot:#ff7a45}
@@ -479,7 +480,7 @@ function now_(){
   const x=Math.min(spin.p.length-1,(spin.a.currentTime||0)/spin.dt),i=Math.floor(x),j=Math.min(i+1,spin.p.length-1);
   return[mix(spin.p[i],spin.p[j],x-i),(spin.p[j]-spin.p[i])/spin.dt*1000];
 }
-function halt(){const q=now_();if(spin){spin.tm?.forEach(clearTimeout);const a=spin.all;spin=null;for(const x of a){x.onfinish=null;x.cancel()}cancelAnimationFrame(raf)}rot=q[0];return q}
+function halt(){const q=now_();if(spin){spin.notes?.forEach(n=>{try{n.stop()}catch{}});const a=spin.all;spin=null;for(const x of a){x.onfinish=null;x.cancel()}cancelAnimationFrame(raf)}rot=q[0];return q}
 // 멈출 때까지의 궤적을 한 번에 계산해 넘긴다
 function glide(to,v0){
   const[p0,v1]=halt();let p=p0,v=v0??v1;goal=to;
@@ -491,7 +492,8 @@ function glide(to,v0){
   cards.forEach((c,i)=>{const L=P.map(p=>look(i,p));far(c,L.every(l=>l.o===1));all.push(c.animate(L.map(l=>({transform:l.t})),o));if(!c._far)all.push(c._soft.animate(L.map(l=>({opacity:l.o})),o))});
   all.push($('spot').animate(P.map(p=>({opacity:lamp(p)})),o));
   spin.a=all[0];order(p0);
-  spin.tm=[];for(let i=1;i<P.length;i++)if(Math.round(P[i])!==Math.round(P[i-1])){const n=mod(Math.round(P[i]),names.length);spin.tm.push(setTimeout(()=>sfx('tick',n),i*dt))}
+  const cross=[],sp=spin;for(let i=1;i<P.length;i++)if(Math.round(P[i])!==Math.round(P[i-1]))cross.push([i*dt/1000,mod(Math.round(P[i]),names.length)]);
+  if(cross.length)Snd.use((ac,out,t)=>{if(spin===sp)sp.notes=cross.map(([at,n])=>Snd.note(SCALE[n%SCALE.length],t+at,.16,.045))});
   all[0].onfinish=()=>{spin=null;cancelAnimationFrame(raf);place()};
   const f=()=>{if(!spin)return;order(now_()[0]);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);
   front(Math.sign(to-p0)||1);
@@ -589,28 +591,15 @@ $('mode').onclick=()=>{month=!month;cur=day;drawCal();if(!calm.matches)$('cal').
 $('today').onclick=()=>go(now());
 
 /* ---------- 효과음: 습관 트래커와 같은 마림바 소리 ---------- */
-let AC=null,OUT=null,snd=true;
+let snd=true;
 try{snd=(localStorage.getItem('solo-snd')??localStorage.getItem('trk1snd'))!=='0'}catch{}
-function wake(){
-  if(!snd)return;
-  try{
-    if(!AC){
-      AC=new(window.AudioContext||window.webkitAudioContext)();
-      const lp=AC.createBiquadFilter(),dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain(),cp=AC.createDynamicsCompressor(),mg=AC.createGain();
-      lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;dl.delayTime.value=.13;fb.gain.value=.22;wet.gain.value=.16;
-      cp.threshold.value=-14;cp.knee.value=10;cp.ratio.value=6;cp.attack.value=.002;cp.release.value=.18;mg.gain.value=1.7;
-      OUT=AC.createGain();OUT.gain.value=3.2;OUT.connect(lp);lp.connect(cp);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(cp);cp.connect(mg);mg.connect(AC.destination);
-    }
-    if(AC.state!=='running')AC.resume().catch(()=>{});
-  }catch{}
-}
-for(const e of['pointerdown','touchend','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+Snd.on=()=>snd;
+Snd.warm=[...[523.3,587.3,659.3,784,880,1046.5].map(f=>[f,.16]),[784,.14],[880,.12],[659.3,.12],[523.3,.9],[659.3,.9],[784,.9],[1046.5,.9],[1046.5,1.3],[1318.5,1.3],[1568,1.3]];
 const SCALE=[523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5];
 function sfx(name,p=0){
-  if(!snd||!AC||!OUT)return;
-  try{
-    const t0=AC.currentTime+.01;
-    const bell=(f,at,dur,vol)=>{for(const[m,a]of[[1,1],[2,.18],[3.01,.05]]){const o=AC.createOscillator(),g=AC.createGain(),t=t0+at;o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur/(m>1?2.2:1));o.connect(g).connect(OUT);o.start(t);o.stop(t+dur+.05)}};
+  if(!snd||name==='tick'&&!Snd.gap(35))return;
+  Snd.use((ac,out,t0)=>{
+    const bell=(f,at,dur,vol)=>Snd.note(f,t0+at,dur,vol);
     if(name==='tick')bell(SCALE[p%SCALE.length],0,.16,.045);
     else if(name==='tap')bell(784,0,.14,.045);
     else if(name==='tab')bell(1046.5,0,.12,.035);
@@ -620,10 +609,10 @@ function sfx(name,p=0){
     else if(name==='undo'){bell(659.3,0,.25,.07);bell(523.3,.06,.35,.06)}
     else if(name==='del'){bell(523.3,0,.3,.07);bell(392,.09,.4,.065)}
     else if(name==='done'){[523.3,659.3,784,1046.5].forEach((f,i)=>bell(f,i*.09,.9,.075));[1046.5,1318.5,1568].forEach(f=>bell(f,.42,1.3,.035))}
-  }catch{}
+  });
 }
 const sndUI=()=>{$('snd').textContent=snd?'소리 켬':'소리 끔';$('snd').setAttribute('aria-pressed',snd)};
-$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('solo-snd',snd?'1':'0')}catch{}sndUI();if(snd){wake();sfx('check')}};sndUI();
+$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('solo-snd',snd?'1':'0')}catch{}sndUI();if(snd){Snd.wake();sfx('check')}};sndUI();
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled||b.matches('.cd,.del,#rl,#rr,#snd')||b.closest('#toast'))return;
   const a=b.dataset.a;if(b.matches('.big')&&a!=='close')return;

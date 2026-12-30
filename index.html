@@ -362,6 +362,7 @@ dialog{border-top:3px solid var(--frame);box-shadow:inset 0 2px 0 var(--s1),inse
 .dark #dots i{background:#5f543f}.dark #dots .on,.dark .tr::before{background:var(--c);filter:brightness(1.55)}
 .dark #amb .on{opacity:.3}.dark #toast button{color:var(--hot)}.dark dialog::backdrop{background:rgba(0,0,0,0)}.dark dialog[open]::backdrop{background:rgba(0,0,0,.68)}
 .rw>span{word-break:keep-all}
+*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 @media (max-height:700px){#list{height:calc(var(--rh)*4)}}
 @media (min-width:600px){#stage::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
 </style>
@@ -1743,6 +1744,8 @@ html.rm .sky .tw,html.rm .sky .cld{animation:none}html.rm .sky .cld{transform:tr
 html{background:var(--bg) var(--paper) 0 0/320px!important}body{background:none;letter-spacing:.005em}
 body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);background:var(--san) center bottom/cover no-repeat;pointer-events:none;z-index:-1;opacity:.65}
 #view{position:relative}
+/* 스크롤 막대 숨김 */
+html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
 .wo-on #wo{display:block}.wo-on #view,.wo-on .top{display:none}.wo-on.wside .tabs{display:none}
 @media (min-width:700px){body::before,.cel::before{background-size:100% 100%!important}}

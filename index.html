@@ -1759,7 +1759,7 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 #ny .gz,#ny .ms,#ny .rc{opacity:0;transform:translateY(12px);transition:opacity .9s,transform .9s}#ny.say .gz,#ny.say .ms,#ny.say .rc{opacity:1;transform:none}
 #ny .gz{font-size:17px;margin-top:10px;color:#f6d793}#ny .ms{font-size:clamp(25px,7.4vw,38px);margin-top:14px;transition-delay:.3s}#ny .rc{font-size:15px;margin-top:12px;color:#f3dcae;transition-delay:.7s}
 #ny .fu{position:absolute;right:max(20px,calc(50% - 210px));top:calc(max(9%,24px) + clamp(76px,25vw,136px) + 118px);width:62px;opacity:0}#ny.say .fu{animation:nyfu .4s 1.5s cubic-bezier(.6,0,.9,.4) both}@keyframes nyfu{from{transform:scale(3.6) rotate(16deg);opacity:0}40%{opacity:1}to{transform:rotate(-7deg);opacity:1}}
-#ny button{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));width:min(82vw,320px);height:56px;margin-left:calc(min(82vw,320px)/-2);background:#b3261e;color:#fdf5e3;border:2px solid #2a0f0a;box-shadow:inset 0 0 0 2px #b3261e,inset 0 0 0 3px #fbe3b0;font-size:19px;opacity:0;transition:opacity .8s 1.6s}#ny.say button{opacity:1}
+#ny button{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));width:min(82vw,320px);height:56px;margin-left:calc(min(82vw,320px)/-2);background:#b3261e;color:#fdf5e3;border:2px solid #2a0f0a;box-shadow:inset 0 0 0 2px #b3261e,inset 0 0 0 3px #fbe3b0;font-size:19px;opacity:0;pointer-events:none;transition:opacity .8s}#ny.fin button{opacity:1;pointer-events:auto}
 #ny .cd0{position:absolute;inset:0;display:none;place-items:center;font-size:min(56vw,300px);line-height:1}#ny.cnt .cd0{display:grid}#ny.cnt .tx,#ny.cnt .men{visibility:hidden}#ny .cd0.t{animation:nyct 1s ease-out}@keyframes nyct{from{transform:scale(1.5);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.75}}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
@@ -2842,6 +2842,7 @@ function rEdit(){
   <div class="fsb"><button type="button" class="dddel" data-act="fsnew">${fs===todayK()?'오늘부터 세는 중':'오늘부터 다시 세기'}</button>${fs?'<button type="button" class="dddel" data-act="fsundo">이전 기록 되살리기</button>':''}</div>
   <p class="lbl" style="margin-top:28px"><span>애니메이션 줄이기</span></p>
   <button class="tg" data-act="calm" aria-pressed="${calmOn}"><span>움직임 끄기</span><i><b></b></i><em>${calmOn?'켬':'끔'}</em></button>
+  ${new Date().getMonth()===0?'<button class="plain" data-act="ny">새해 인사 다시 보기</button>':''}
   <p class="lbl" style="margin-top:28px"><span>화면</span></p>
   <button class="tg" data-act="night" aria-pressed="${NIGHT}"><span>밤 화면</span><i><b></b></i><em>${NIGHT?'켬':'끔'}</em></button>
   <p class="lbl" style="margin-top:28px"><span>효과음</span></p>
@@ -2999,6 +3000,7 @@ view.addEventListener('click',e=>{
   if(a==='pg'){const g=$('hgp');if(g){sfx('tap');g.scrollTo({left:g.clientWidth*(+b.dataset.i),behavior:RM.matches?'auto':'smooth'})}return}
   if(a==='new'){sfx('tap');openSheet(null);return}
   if(a==='edit'){sfx('tap');openSheet(habits.find(x=>x.id===b.dataset.h));return}
+  if(a==='ny'){location.hash='ny';return}
   if(a==='night'){flipNight();render();return}
   if(a==='acc'){applyAcc(b.dataset.c);saveAcc();sfx('theme');view.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));repop(b.querySelector('i'));const ci=$('accin');if(ci){ci.value=acc;ci.nextElementSibling.textContent=acc.toUpperCase()}return}
   if(a==='logout'){if(window.fbLogout)window.fbLogout();return}
@@ -3051,7 +3053,7 @@ sync.textContent='이 기기에만 저장';
 
 /* ---------- 새해 인사: 12월 31일 마지막 10초부터 세고, 1월 1~3일에 처음 열 때 한 번 ---------- */
 (()=>{
-  const seen=()=>{try{return+localStorage.getItem('trk1ny')||0}catch(e){return 0}};
+  const seen=()=>{try{return+localStorage.getItem('trk1ny2')||0}catch(e){return 0}};
   const FU='M55 96Q55 96 53 97Q51 98 49 99Q46 100 43 100H41V53V48L55 53H87V56H55ZM60 44Q60 44 58 45Q56 46 53 47Q51 48 48 48H46V22V17L60 22H83V25H60ZM75 53V91H63V53ZM87 0Q87 0 88 1Q90 2 92 4Q94 5 96 7Q98 9 100 11Q99 12 97 12H41L40 9H80ZM77 22 83 15 96 25Q96 26 95 26Q94 27 92 27V43Q92 44 90 44Q88 45 85 46Q83 46 80 46H78V22ZM84 39V42H55V39ZM81 53 87 46 100 56Q100 57 99 58Q97 58 96 58V96Q96 96 94 97Q92 98 89 98Q87 99 84 99H82V53ZM91 89V92H51V89ZM91 71V74H51V71ZM12 0Q20 1 24 4Q28 6 29 9Q31 12 30 14Q29 17 27 18Q25 20 22 19Q19 19 16 17Q16 14 15 11Q15 8 14 6Q13 3 12 1ZM28 95Q28 96 27 97Q26 98 23 99Q21 100 17 100H15V54L28 43ZM27 45Q34 48 37 51Q41 54 41 58Q41 61 40 63Q38 65 36 65Q33 65 31 63Q31 60 30 57Q29 54 28 51Q27 48 26 45ZM24 23 32 16 44 28Q44 29 43 29Q42 29 40 30Q36 37 30 44Q24 52 17 58Q9 64 1 69L0 68Q5 63 9 58Q13 52 16 46Q20 40 22 35Q25 29 26 23ZM34 23V26H4L3 23Z';
   let el=null,raf=0,alive=false,rung=false;
   /* 큰 종 */
@@ -3076,10 +3078,10 @@ sync.textContent='이 기기에만 저장';
     el.querySelector('button').onclick=()=>{sfx('level');alive=false;cancelAnimationFrame(raf);const x=el;el=null;x.classList.remove('in');setTimeout(()=>x.remove(),520);cur=todayK();calcV++;go('today');updXP()};
   }
   function run(Y){
-    if(!el)make(Y);const root=el,calm=RM.matches;try{localStorage.setItem('trk1ny',Y)}catch(e){}
+    if(!el)make(Y);const root=el,calm=RM.matches;try{localStorage.setItem('trk1ny2',Y)}catch(e){}
     root.classList.remove('cnt');alive=true;rung=false;bell();
     const later=(f,t)=>setTimeout(()=>{if(alive&&el===root)f()},calm?0:t);
-    later(()=>root.classList.add('up'),150);later(()=>{root.classList.add('roll');sfx('stamp')},900);later(()=>root.classList.add('say'),2300);later(()=>sfx('stamp'),4100);later(()=>sfx('fanfare'),2500);
+    later(()=>root.classList.add('up'),150);later(()=>{root.classList.add('roll');sfx('stamp')},900);later(()=>root.classList.add('say'),2300);later(()=>sfx('stamp'),4100);later(()=>sfx('fanfare'),2500);later(()=>root.classList.add('fin'),8500);
     const m1=root.querySelector('#nym1'),m2=root.querySelector('#nym2');m1.innerHTML=m2.innerHTML=man(0);if(calm)return;
     /* 불꽃 */
     const c=root.querySelector('canvas'),g=c.getContext('2d'),z=Math.min(2,devicePixelRatio||1);let W=0,H=0,P=[],R=[],next=.5,t0=performance.now(),pt=t0;

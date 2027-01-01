@@ -1761,6 +1761,20 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 #ny .fu{position:absolute;right:max(20px,calc(50% - 210px));top:calc(max(9%,24px) + clamp(76px,25vw,136px) + 118px);width:62px;opacity:0}#ny.say .fu{animation:nyfu .4s 1.5s cubic-bezier(.6,0,.9,.4) both}@keyframes nyfu{from{transform:scale(3.6) rotate(16deg);opacity:0}40%{opacity:1}to{transform:rotate(-7deg);opacity:1}}
 #ny button{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));width:min(82vw,320px);height:56px;margin-left:calc(min(82vw,320px)/-2);background:#b3261e;color:#fdf5e3;border:2px solid #2a0f0a;box-shadow:inset 0 0 0 2px #b3261e,inset 0 0 0 3px #fbe3b0;font-size:19px;opacity:0;pointer-events:none;transition:opacity .8s}#ny.fin button{opacity:1;pointer-events:auto}
 #ny .cd0{position:absolute;inset:0;display:none;place-items:center;font-size:min(56vw,300px);line-height:1}#ny.cnt .cd0{display:grid}#ny.cnt .tx,#ny.cnt .men{visibility:hidden}#ny .cd0.t{animation:nyct 1s ease-out}@keyframes nyct{from{transform:scale(1.5);opacity:0}25%{opacity:1}to{transform:scale(.92);opacity:.75}}
+/* 주간: 한 화면에 다 들어오게 */
+#view:has(>.wk1){display:flex;flex-direction:column;padding-bottom:12px;overflow-y:hidden}
+.wk1{flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+.wk1>.mh,.wk1>.wks{flex:none}
+.wk1>.wd{flex:1;min-height:0;margin-bottom:0}
+.wk1 .col{min-height:0;max-height:100%;padding:12px 14px 8px}
+.ch{flex:none;display:flex;align-items:center;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ch .rg{flex:none;margin:0;width:72px}.ch .rg svg{width:72px;height:72px}
+.ch h3,.ch .sub{text-align:left!important}.ch h3{font-size:19px!important;line-height:1.2}.ch p{margin:4px 0 0;font-size:13px;color:var(--mute);white-space:nowrap}.ch .fc{color:var(--acc)}.ch p b{font-weight:400}
+.wk1 .t2{min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.wk1 .t2 button{flex:1 0 27px;max-height:46px;padding:0}.wk1 .t2 button:last-child{border-bottom:0}
+.wk1 .t2 button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:680px){.ch .rg,.ch .rg svg{width:58px;height:58px}.ch{padding-bottom:8px}.wk1 .wks{margin-bottom:8px}.wk1 .wks button{height:36px}}
+@media (min-width:1000px){.ch{gap:9px}.ch .rg,.ch .rg svg{width:54px;height:54px}.ch p span{display:none}}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -2761,12 +2775,9 @@ function rWeek(){
   if(wk==null||wk>=I.weeks.length){const i=I.weeks.findIndex(w=>w.includes(I.tk));wk=i<0?0:i}
   const cols=I.weeks[wk].map(k=>{
     const dt=parse(k),d=getDay(k),c=doneN(k),A=actH(k),H=A.length;
-    return `<div class="col"><h3 class="${k===I.tk?'t':''}">${WD[dt.getDay()]}요일</h3><span class="sub">${pad(dt.getMonth()+1)}.${pad(dt.getDate())}</span>
-    <div class="rg">${ring(H?c/H:0,104,11)}</div>
-    <div class="tk">할 일</div>
-    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}${isAuto(k,h.id)?' au':''}${isSp(k,h.id)?' sp':''}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(dn(h))}</span></button>`}).join('')||'<p class="note">습관 없음</p>'}</div>
-    <div class="ft"><span>완료</span><b class="fc">${c}</b></div><div class="ft2"><span>못 함</span><b class="fn">${H-c}</b></div></div>`}).join('');
-  return `<div class="w wide">${monNav()}
+    return `<div class="col"><div class="ch"><div class="rg">${ring(H?c/H:0,104,11)}</div><div><h3 class="${k===I.tk?'t':''}">${WD[dt.getDay()]}요일</h3><span class="sub">${dt.getMonth()+1}월 ${dt.getDate()}일</span><p>완료 <b class="fc">${c}</b><span> · 못 함 <b class="fn">${H-c}</b></span></p></div></div>
+    <div class="t2">${A.map(h=>{const st=stOf(k,h.id);return `<button class="${st}${isAuto(k,h.id)?' au':''}${isSp(k,h.id)?' sp':''}" data-act="wtog" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${st==='on'?'true':st==='x'?'mixed':'false'}"><i class="box">${CHECK}</i><span>${esc(dn(h))}</span></button>`}).join('')||'<p class="note">습관 없음</p>'}</div></div>`}).join('');
+  return `<div class="w wide wk1">${monNav()}
   <div class="wks">${I.weeks.map((w,i)=>`<button data-act="wk" data-i="${i}" aria-pressed="${i===wk}">W${i+1}</button>`).join('')}</div>
   <div class="wd" id="wd">${cols}</div></div>`;
 }

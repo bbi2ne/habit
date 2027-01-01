@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://securetoken.googleapis.com">
 <title>습관 트래커</title>
 <link rel="preload" href="song2.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -151,7 +152,7 @@ window.FB_MODE=true;
     auth.getRedirectResult().catch(e=>{window.FB_ERR=e&&e.code});
     window.fbLogin=async()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
       try{await auth.signInWithPopup(p)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|web-storage/.test(c))await auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c)){const m=document.getElementById('fberr');if(m)m.textContent='로그인 실패 ('+c+')'}}};
-    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge','trk1gls','trk1rk','solo-workout-log-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+    window.fbLogout=async()=>{try{await auth.signOut()}catch(e){}try{['trk1','trk1tab','trk1acc','trk1idn','trk1fs','trk1rpg','trk1ob','trk1urge','trk1gls','trk1rk','trk1wk','solo-workout-log-v1'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   }).catch(()=>{clearTimeout(to);fail()});
   window.fbLogin=window.fbLogin||(()=>{const m=document.getElementById('fberr');if(m)m.textContent='불러오는 중이에요. 잠시 후 다시 눌러 주세요'});
 })();
@@ -189,6 +190,7 @@ window.FB_MODE=true;
 
 <section id="view"><div class="w"><p style="color:var(--mute);padding:40px 0">기록을 불러오는 중이에요.</p></div></section>
 
+<div id="ldg" role="status"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" fill="#b3261e"/><path id="ldp" transform="translate(20 20) scale(.6)" fill="#fdf5e3"/></svg><span>기록 불러오는 중</span></div><i id="syl"></i>
 <section id="wo" aria-label="운동 기록"></section>
 <template id="wotpl">
 <style>
@@ -1794,6 +1796,12 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 @media (max-width:420px){.ysm{text-align:center}.ysm div{flex:1}.ysm b{display:block;margin:2px 0 0}}
 .s-ring .ringw{display:grid;grid-template-columns:1fr auto 1fr;gap:14px}
 .gos{margin:12px 0 0;text-align:center;font-size:17px}.gos b{color:var(--acc);font-weight:400}
+/* 켤 때 */
+#ldg{position:fixed;inset:0 0 56px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mute);font-size:15px;z-index:5}
+#ldg svg{width:58px;height:58px;transform:rotate(-5deg);animation:ldg 1.4s ease-in-out infinite}@keyframes ldg{50%{opacity:.35}}
+.ld #ldg{display:flex}.ld #view,.ld .top{visibility:hidden}.wo-on #ldg{display:none}
+#syl{position:fixed;left:0;top:0;height:2px;width:34%;background:var(--acc);z-index:40;display:none;animation:syl 1.2s ease-in-out infinite}@keyframes syl{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.sy #syl{display:block}.fb-out #syl,.fb-out #ldg{display:none}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -1884,11 +1892,16 @@ let tab='today',cur=todayK(),wk=null;
 let mon=(()=>{const d=new Date();return[d.getFullYear(),d.getMonth()]})();
 const timers={},pending=new Set();
 
-try{const c=JSON.parse(localStorage.getItem('trk1')||'null');if(c){if(Array.isArray(c.habits)&&c.habits.length)habits=c.habits;if(c.days)days=c.days}}catch(e){}
+let cacheDay='';
+try{const c=JSON.parse(localStorage.getItem('trk1')||'null');if(c){if(Array.isArray(c.habits)&&c.habits.length)habits=c.habits;if(c.days)days=c.days;cacheDay=c.at||''}}catch(e){}
 fsCut();
 try{const t=localStorage.getItem('trk1tab');if(['today','week','month','year','edit'].includes(t))tab=t}catch(e){}
 if(location.hash==='#log'){tab='wo';try{history.replaceState(null,'',location.pathname)}catch(e){}}
-const cache=()=>{try{localStorage.setItem('trk1',JSON.stringify({habits,days}))}catch(e){}};
+const cache=()=>{try{localStorage.setItem('trk1',JSON.stringify({habits,days,at:todayK()}))}catch(e){}};
+/* 켤 때: 오늘 이 기기에 저장된 기록이 있으면 그걸 먼저 보여 주고(sy: 위에 가는 줄), 없으면 0%를 보여 주지 않고 기다린다(ld) */
+const boot={w:new Set(window.FB_MODE?['d','w0','w1']:[]),t:0};
+if(boot.w.size){const c=document.documentElement.classList;c.add('sy');if(!habits.length||cacheDay!==todayK())c.add('ld')}
+document.getElementById('ldp').setAttribute('d',TONG.match(/ d="([^"]+)/)[1]);
 
 const $=id=>document.getElementById(id);
 const view=$('view'),sync=$('sync');
@@ -1979,8 +1992,18 @@ const repop=(el,c='pop')=>{if(!el)return;el.classList.remove(c);void el.offsetWi
 let WK={};
 /* 운동로그 두 곳(예전 운동로그, 새 운동 기록)을 날짜별로 합침 */
 const WKS=[{},{}];
-function setWK(i,W){WKS[i]=W;const M={};for(const S of WKS)for(const k in S){const m=M[k]||(M[k]={n:0,ex:[]});m.n+=S[k].n;S[k].ex.forEach(e=>{if(!m.ex.includes(e))m.ex.push(e)})}
-  if(JSON.stringify(M)===JSON.stringify(WK))return;WK=M;calcV++;safeRender();updXP()}
+try{const c=JSON.parse(localStorage.getItem('trk1wk')||'null');if(Array.isArray(c)&&c.length===2)c.forEach((S,i)=>{if(S&&typeof S==='object')for(const k in S)if(S[k]&&Array.isArray(S[k].ex))WKS[i][k]={n:+S[k].n||0,ex:S[k].ex.map(String)}})}catch(e){}
+const mergeWK=()=>{const M={};for(const S of WKS)for(const k in S){const m=M[k]||(M[k]={n:0,ex:[]});m.n+=S[k].n;S[k].ex.forEach(e=>{if(!m.ex.includes(e))m.ex.push(e)})}return M};
+WK=mergeWK();
+function setWK(i,W){WKS[i]=W;try{localStorage.setItem('trk1wk',JSON.stringify(WKS))}catch(e){}const M=mergeWK();
+  if(JSON.stringify(M)!==JSON.stringify(WK)){WK=M;calcV++;if(!boot.w.size){safeRender();updXP()}else boot.ch=true}booted('w'+i)}
+/* 기록, 운동 두 곳이 다 오면 한 번에 그린다 */
+function booted(n){if(!boot.w.delete(n))return;if(!boot.w.size)bootEnd();else if(n==='d'&&!boot.t)boot.t=setTimeout(bootEnd,2500)}
+function bootEnd(){
+  if(boot.done)return;boot.done=true;boot.w.clear();clearTimeout(boot.t);
+  const c=document.documentElement.classList,hid=c.contains('ld');c.remove('ld','sy');
+  calcV++;rankOK=true;if(hid)render(false);else if(boot.ch)safeRender();updXP();
+}
 const BW=["푸쉬업", "푸쉬업 변형", "다이아몬드 푸쉬업", "디클라인 푸쉬업", "아처 푸쉬업", "딥스", "딥스 네거티브", "풀업", "친업", "네거티브 풀업", "인버티드 로우", "스캐풀라 풀업", "슈퍼맨 홀드", "파이크 푸쉬업", "발 올린 파이크 푸쉬업", "벽 핸드스탠드 홀드", "벽 네거티브", "파트 푸쉬업", "벽 풀 레인지 푸쉬업", "프리스탠딩 핸드스탠드 푸쉬업", "핸드스탠드 푸쉬업 (현재 단계)", "견갑 푸쉬업", "프로그 스탠드", "플란체 린", "턱 플란체", "어드밴스드 턱 플란체", "스트래들 플란체", "풀 플란체", "스쿼트", "런지", "불가리안 스플릿 스쿼트", "피스톨 스쿼트", "글루트 브릿지", "카프 레이즈", "노르딕 컬", "플랭크", "할로우 홀드", "행잉 니 레이즈", "행잉 레그 레이즈", "크런치", "서포트 홀드", "턱 엘싯", "한 다리 엘싯", "풀 엘싯", "인버티드 컬", "바디웨이트 트라이셉스 익스텐션", "손목 돌리기", "하이 풀업", "머슬업 네거티브", "머슬업", "인클라인 푸쉬업", "원암 푸쉬업 (인클라인)", "원암 푸쉬업 네거티브", "원암 푸쉬업", "프리스탠딩 핸드스탠드 홀드", "러닝", "걷기", "벽 푸쉬업", "무릎 푸쉬업", "와이드 푸쉬업", "타이프라이터 푸쉬업", "슈도 플란체 푸쉬업", "턱 플란체 푸쉬업", "하프 레이 플란체", "플란체 푸쉬업", "파이크 홀드", "월 워크", "벽 핸드스탠드 숄더 탭", "벽에서 발 떼기", "킥업 연습", "프리스탠딩 5초", "핸드스탠드 워크", "스트래들 프레스", "벤치 딥스", "코리안 딥스", "러시안 딥스", "임파서블 딥스", "데드버그", "사이드 플랭크", "할로우 락", "레그 레이즈", "윈드실드 와이퍼", "토스 투 바", "바닥 서포트 홀드", "브이싯", "드래곤 플래그 네거티브", "드래곤 플래그", "의자 스쿼트", "월 싯", "스텝업", "점프 스쿼트", "싱글 레그 브릿지", "쉬림프 스쿼트", "피스톨 스쿼트 네거티브", "박스 피스톨", "노르딕 컬 네거티브", "높은 인버티드 로우", "인버티드 로우 (무릎)", "발 올린 인버티드 로우", "아처 로우", "원암 로우", "턱 레버 래프트", "턱 프론트 레버", "어드밴스드 턱 프론트 레버", "턱 프론트 레버 로우", "원 레그 프론트 레버", "스트래들 프론트 레버", "풀 프론트 레버", "스킨 더 캣", "턱 백 레버", "어드밴스드 턱 백 레버", "풀 백 레버", "데드 행", "액티브 행", "점프 풀업", "플렉스 행", "와이드 풀업", "엘싯 풀업", "아처 풀업", "타이프라이터 풀업", "원암 풀업 네거티브", "원암 풀업", "프론 Y 레이즈", "밴드 풀 어파트", "밴드 서라터스 펀치", "밴드 페이스 풀", "월 슬라이드", "버드독", "스캐풀라 푸쉬업", "무릎 플랭크", "무릎 사이드 플랭크", "하프 스쿼트", "스탠딩 니 업", "점핑잭", "테이블 로우", "리버스 크런치", "마운틴 클라이머", "네거티브 푸쉬업", "굿모닝", "크로우 포즈", "등 벽 핸드스탠드", "원암 플랭크", "시티드 레그 리프트", "스트래들 엘싯", "킵 스윙", "폴스 그립 행", "스트레이트 바 딥스", "점프 머슬업"];
 const autoIds=k=>{const dx=(days[k]&&days[k].x)||[],tk=todayK();return habits.filter(h=>k>=hStart(h)&&(h.wl&&WK[k]||h.q&&k<tk&&!dx.includes(h.id))).map(h=>h.id)};
 const getDay=k=>{let d=days[k]||{done:[],sleep:null,mood:null,memo:''};if(!d.x)d={...d,x:[]};if(!d.sp)d={...d,sp:[]};const au=autoIds(k).filter(id=>!d.done.includes(id));return au.length?{...d,done:[...d.done,...au],x:d.x.filter(i=>!au.includes(i)),auto:au}:d};
@@ -3159,6 +3182,7 @@ sync.textContent='이 기기에만 저장';
     const u=await claude.use('user'),d=await claude.use('db');
     if(!u||!d){sync.textContent='이 기기에만 저장';fixStarts(false);render();maybeOnboard();ecoReset();return}
     const id=await u.id();if(!id)return;
+    setTimeout(()=>{if(!boot.done&&habits.length){document.documentElement.classList.remove('ld');render(false)}},9000);
     db=d;base=window.FB_MODE?'ht/'+id+'/d':'data/users/'+id;
     if(window.FB_MODE){document.documentElement.classList.add('fbm');try{const ref=db.doc('data/users/'+id+'/planlog');if(ref&&ref.onSnapshot)ref.onSnapshot(sn=>{
       try{const v=sn&&sn.data&&sn.data();const o=v&&v.json?JSON.parse(v.json):null;const nm={};BW.forEach((n,i)=>nm['bw'+i]=n);
@@ -3166,13 +3190,13 @@ sync.textContent='이 기기에만 저장';
         const W={};(o&&Array.isArray(o.sessions)?o.sessions:[]).forEach(se=>{if(!se||typeof se.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(se.date))return;
           let n=0;const ex=[];(se.items||[]).forEach(it=>{const c=(it.sets||[]).filter(x=>x&&x.done).length;if(c){n+=c;const e=nm[it.exId]||'운동';if(!ex.includes(woName(e)))ex.push(woName(e))}});
           if(n){const w=W[se.date]||(W[se.date]={n:0,ex:[]});w.n+=n;ex.forEach(e=>{if(!w.ex.includes(e))w.ex.push(e)})}});
-        setWK(0,W)}catch(e){}
-    },()=>{})}catch(e){}
+        setWK(0,W)}catch(e){booted('w0')}
+    },()=>booted('w0'));else booted('w0')}catch(e){booted('w0')}
     /* 새 운동 기록 앱(log/)의 기록: 하루에 문서 하나 */
     try{db.collection('ht/'+id+'/w').onSnapshot(sn=>{const W={};
       sn.docs.forEach(s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s.id))return;const v=s.data();let n=0;const ex=[];
         (v&&Array.isArray(v.items)?v.items:[]).forEach(it=>{const c=it&&Array.isArray(it.s)?it.s.length:0;if(c){n+=c;ex.push(woName(String(it.n||'운동')))}});if(n)W[s.id]={n,ex}});
-      setWK(1,W)},()=>{})}catch(e){}}
+      setWK(1,W)},()=>booted('w1'))}catch(e){booted('w1')}}
     const to=setTimeout(()=>{sync.textContent='연결이 느려요, 기기에 먼저 저장'},10000);
     db.collection(base).onSnapshot(snap=>{
       clearTimeout(to);
@@ -3185,13 +3209,14 @@ sync.textContent='이 기기에만 저장';
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!(fs&&k<fs)&&!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;calcV++;cache();
-      if(fresh){fixStarts(true);maybeOnboard();ecoReset();if(!rankOK)setTimeout(()=>{if(!rankOK){rankOK=true;updXP();if(rankEv===null)safeRender()}},2500)}
+      if(fresh){fixStarts(true);maybeOnboard();ecoReset();}
       const sig=JSON.stringify([habits,days]);const same=sig===render.sig;render.sig=sig;
       sync.textContent=fresh?'계정에 저장됨':'동기화 중';
       const a=document.activeElement;
-      if(!same)safeRender();
-      updXP();
-    },()=>{clearTimeout(to);sync.textContent='연결 안 됨, 기기에만 저장'});
+      if(!same){if(boot.done)safeRender();else boot.ch=true}
+      if(boot.done)updXP();
+      if(fresh)booted('d');
+    },()=>{clearTimeout(to);bootEnd();sync.textContent='연결 안 됨, 기기에만 저장'});
   }catch(e){sync.textContent='이 기기에만 저장'}
 })();
 }

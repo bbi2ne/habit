@@ -2044,18 +2044,23 @@ const allKeys=()=>{const S=new Set([...Object.keys(days),...Object.keys(WK)]);co
 const totalXP=memoize('xp',()=>allKeys().reduce((a,k)=>a+dayXP(k),0));
 function lvOf(t){let l=1,need=100;while(t>=need){t-=need;l++;need=100+(l-1)*50}return{l,cur:t,need}}
 /* ---------- 티어 ----------
-   전체: 누적 경험치 + 승급전, 강등 없음. rank = {t: 확정된 티어, q: 승급전 시작한 날}. null이면 아직 정하기 전
+   전체: 누적 경험치 + 승급전, 강등 없음. rank = {t: 확정된 티어, q: 승급전을 알린 날, f: 지난 승급에 쓴 날의 다음 날}.
+   승급전 시작일은 저장하지 않고 기록에서 계산한다: 경험치가 기준을 넘은 바로 그 날. null이면 아직 정하기 전
    습관별: 그 습관을 해낸 날 수 */
 let rank=null,rankOK=false,rankEv=null;
-const okRank=r=>r&&Number.isInteger(r.t)&&r.t>=0&&r.t<8?{t:r.t,q:/^\d{4}-\d{2}-\d{2}$/.test(r.q||'')?r.q:''}:null;
+const okDay=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+const okRank=r=>r&&Number.isInteger(r.t)&&r.t>=0&&r.t<8?{t:r.t,q:okDay(r.q),f:okDay(r.f)}:null;
 try{rank=okRank(JSON.parse(localStorage.getItem('trk1rk')||'null'))}catch(e){}
 const TRIAL=.8;
 function trialDays(q){let n=0,d=parse(todayK()),first=true;for(let i=0;i<30;i++){const k=key(d);if(k<q)break;if(nAct(k)&&rate(k)>=TRIAL-1e-9)n++;else if(!first)break;first=false;d.setDate(d.getDate()-1)}return n}
+/* 누적 경험치가 xp를 넘은 날 */
+const crossDay=memoize('cd',xp=>{let a=0;for(const k of allKeys().sort()){a+=dayXP(k);if(a>=xp)return k}return todayK()});
+const trialN=()=>{const q=crossDay(RANK.T[rank.t+1].xp);return trialDays(rank.f>q?rank.f:q)};
 /* 지금 티어 상태: i 티어, s 단계(3·2·1), cur/need 다음 단계까지, tr 승급전 */
 function rankOf(t){
   const T=RANK.T,raw=RANK.by(t,'xp'),i=rank?rank.t:raw,nx=T[i+1];
   if(!nx)return{i,s:0,cur:0,need:0,idx:i*3,tr:null};
-  if(raw>i)return{i,s:1,cur:1,need:1,idx:i*3+2,tr:{need:nx.q,n:Math.min(nx.q,rank&&rank.q?trialDays(rank.q):0),to:i+1}};
+  if(raw>i)return{i,s:1,cur:1,need:1,idx:i*3+2,tr:{need:nx.q,n:Math.min(nx.q,rank?trialN():0),to:i+1}};
   const span=(nx.xp-T[i].xp)/3,p=Math.max(0,t-T[i].xp),st=Math.min(2,Math.floor(p/span+1e-9)),lo=Math.round(st*span),hi=Math.round((st+1)*span);
   return{i,s:3-st,cur:Math.round(p-lo),need:hi-lo,idx:i*3+st,tr:null};
 }
@@ -2066,11 +2071,12 @@ const saveRank=()=>{try{localStorage.setItem('trk1rk',JSON.stringify(rank))}catc
 function rankTick(){
   if(!rankOK)return;const raw=RANK.by(totalXP(),'xp');
   if(!rank){rank={t:raw,q:''};saveRank();return}
-  if(raw<=rank.t){if(rank.q){rank.q='';saveRank()}return}
-  if(!rank.q){rank.q=todayK();saveRank();const n=RANK.T[rank.t+1];if(trialDays(rank.q)<n.q)rankEv={type:'trial',seal:rank.t+1,dim:true,kicker:'승급전',title:`${n.n}까지 한 걸음`,sub:`${n.q}일 연속 80% 이상 하면 승급`}}
-  const n=RANK.T[rank.t+1];
-  if(trialDays(rank.q)>=n.q){const d=parse(todayK());d.setDate(d.getDate()+1);rank={t:rank.t+1,q:raw>rank.t+1?key(d):''};saveRank();
-    rankEv={type:'level',seal:rank.t,kicker:'승급',title:n.n,sub:n.m+(idn?' · '+idn:'')}}
+  if(raw<=rank.t)return;
+  const n=RANK.T[rank.t+1],got=trialN();
+  if(got>=n.q){
+    const d=parse(todayK());if(rate(todayK())>=TRIAL-1e-9)d.setDate(d.getDate()+1);
+    rank={t:rank.t+1,q:'',f:key(d)};saveRank();rankEv={type:'level',seal:rank.t,kicker:'승급',title:n.n,sub:n.m+(idn?' · '+idn:'')};
+  }else if(!rank.q){rank.q=todayK();saveRank();rankEv={type:'trial',seal:rank.t+1,dim:true,kicker:'승급전',title:`${n.n}까지 한 걸음`,sub:`${n.q}일 연속 80% 이상 하면 승급`}}
   if(rankEv)setTimeout(()=>{if(rankEv){const e=rankEv;rankEv=null;celebrate([e])}},900);
 }
 const hDays=memoize('hd',id=>{const h=habits.find(x=>x.id===id);if(!h)return 0;const st=hStart(h);let n=0;for(const k of allKeys())if(k>=st&&getDay(k).done.includes(id))n++;return n});
@@ -3175,7 +3181,7 @@ sync.textContent='이 기기에만 저장';
         const sid=s.id,v=s.data();if(!v)return;
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;if(x.q===true)o.q=true;if(x.hide===true)o.hide=true;if(typeof x.al==='string'&&x.al)o.al=x.al.slice(0,16);return o});habitsKnown=true}}
         else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,eco:+v.eco||0,dg:Math.max(0,+v.dg||0),bestF:Math.max(0,+v.bestF|0),scroll:Math.max(0,+v.scroll|0),useScroll:v.useScroll!==false,dun:v.dun&&typeof v.dun.d==='string'?{d:v.dun.d,u:+v.dun.u|0}:null,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
-        else if(sid==='settings'){{const r=okRank(v.rank);if(r&&(!rank||v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs||r.t>rank.t||r.t===rank.t&&r.q&&!rank.q)){rank=r;try{localStorage.setItem('trk1rk',JSON.stringify(rank))}catch(_){}}}if(v.ob===true)obDone=true;if(v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs){const was=fs;fs=v.fs;try{localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1')}catch(_){}if(!fs&&was){location.reload();return}fsCut();frC=undefined;calcV++}if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40);if(Array.isArray(v.goals)&&!(document.activeElement&&document.activeElement.dataset.gl)){goals=goalsOf(v.goals);try{localStorage.setItem('trk1gls',JSON.stringify(goals))}catch(_){}}if(v.dd&&typeof v.dd==='object'&&!(document.activeElement&&/^dd[nd]$/.test(document.activeElement.id))){dd={n:String(v.dd.n||'').slice(0,30),d:/^\d{4}-\d{2}-\d{2}$/.test(v.dd.d||'')?v.dd.d:''};try{localStorage.setItem('trk1dd',JSON.stringify(dd))}catch(_){}}}
+        else if(sid==='settings'){{const r=okRank(v.rank);if(r&&(!rank||v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs||r.t>rank.t||r.t===rank.t&&(r.q&&!rank.q||r.f&&r.f>(rank.f||'')))){rank=r;try{localStorage.setItem('trk1rk',JSON.stringify(rank))}catch(_){}}}if(v.ob===true)obDone=true;if(v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs){const was=fs;fs=v.fs;try{localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1')}catch(_){}if(!fs&&was){location.reload();return}fsCut();frC=undefined;calcV++}if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40);if(Array.isArray(v.goals)&&!(document.activeElement&&document.activeElement.dataset.gl)){goals=goalsOf(v.goals);try{localStorage.setItem('trk1gls',JSON.stringify(goals))}catch(_){}}if(v.dd&&typeof v.dd==='object'&&!(document.activeElement&&/^dd[nd]$/.test(document.activeElement.id))){dd={n:String(v.dd.n||'').slice(0,30),d:/^\d{4}-\d{2}-\d{2}$/.test(v.dd.d||'')?v.dd.d:''};try{localStorage.setItem('trk1dd',JSON.stringify(dd))}catch(_){}}}
         else if(sid.startsWith('d-')){const k=sid.slice(2);if(!(fs&&k<fs)&&!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
       });
       frC=undefined;calcV++;cache();

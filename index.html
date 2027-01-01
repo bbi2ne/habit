@@ -1783,6 +1783,17 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 }
 @media (min-width:600px) and (max-width:1239px){.wk1 .col{padding:10px 11px 7px}.ch h3{font-size:16px!important}.ch .sub{font-size:12px}}
 @media (min-width:800px) and (max-width:999px) and (orientation:landscape){.wk1 .col{flex:1 1 0;min-width:0}}
+/* 얼마나 지났나 */
+.yg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.yg>div+div{padding-left:16px;border-left:1px solid var(--line)}.yg>div:first-child{padding-right:16px}
+.yg small{display:block;font-size:13px;color:var(--mute)}.yg b{display:block;font-weight:400;font-size:clamp(34px,9.5vw,54px);line-height:1.15}
+.yg>div:first-child b{color:var(--acc)}
+.yg i{display:block;height:8px;margin:8px 0;background:var(--l2)}.yg u{display:block;height:100%;background:var(--ink);transform-origin:left;animation:gx .9s .15s cubic-bezier(.2,.75,.2,1) both}.yg>div:first-child u{background:var(--acc)}
+.yg p{margin:0;font-size:12px;color:var(--mute);white-space:nowrap}
+.ysm{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding-top:11px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}.ysm b{margin-left:6px;font-weight:400;font-size:15px;color:var(--ink);white-space:nowrap}
+@media (max-width:420px){.ysm{text-align:center}.ysm div{flex:1}.ysm b{display:block;margin:2px 0 0}}
+.s-ring .ringw{display:grid;grid-template-columns:1fr auto 1fr;gap:14px}
+.gos{margin:12px 0 0;text-align:center;font-size:17px}.gos b{color:var(--acc);font-weight:400}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -2687,8 +2698,11 @@ function rToday(){
 }
 
 /* ---------- 월간 대시보드 ---------- */
+/* 기간이 얼마나 지났는지. 오늘도 지난 날로 센다 */
+function gone(a,b){const n=Math.round((b-a)/864e5),d=Math.max(0,Math.min(n,Math.round((parse(todayK())-a)/864e5)+1));return{d,n,p:d/n}}
+const goneTxt=(nm,G,v)=>G.d>=G.n?(G.now?`${nm}의 마지막 날이에요`:`${nm}은 다 지났어요`):G.d<1?`${nm}은 아직 시작 전이에요`:`${nm}이 <b>${v}%</b> 진행됐어요`;
 function rMonth(){
-  const I=monthInfo(),{ks,past,weeks,tk,nd}=I;
+  const I=monthInfo(),{ks,past,weeks,tk,nd}=I,G=gone(new Date(mon[0],mon[1],1),new Date(mon[0],mon[1]+1,1));G.now=ks.includes(tk);
   const act=past.filter(k=>nAct(k)>0);
   const totDone=act.reduce((a,k)=>a+doneN(k),0),totAll=act.reduce((a,k)=>a+nAct(k),0);
   const mp=totAll?totDone/totAll:0;
@@ -2713,9 +2727,10 @@ function rMonth(){
 
   return `<div class="w wide">${monNav()}<div class="dash">
   <div class="p s-line"><h2><span>일별 달성률</span><span class="n" data-to="${avgToday}" data-suf="%">${avgToday}%</span></h2><svg class="chart" id="cr"></svg></div>
-  <div class="p s-ring"><h2><span>이번 달 진행</span></h2>
-   <div class="ringw"><div>남음<b data-to="${Math.round((1-mp)*100)}" data-suf="%">${Math.round((1-mp)*100)}%</b></div>${ring(mp,124,12)}<div class="r">완료<b data-to="${Math.round(mp*100)}" data-suf="%">${Math.round(mp*100)}%</b></div></div>
-   <p class="sub" style="margin:10px 0 0">체크 ${totDone} / ${totAll} · 전부 해낸 날 ${act.filter(k=>doneN(k)===nAct(k)).length}일 · 이번 달 +${ks.reduce((a,k)=>a+dayXP(k),0)} XP</p></div>
+  <div class="p s-ring"><h2><span>${mon[1]+1}월 진행</span></h2>
+   <div class="ringw"><div>지난 날<b data-to="${G.d}" data-suf="일">${G.d}일</b></div>${ring(G.p,124,12)}<div class="r">남은 날<b data-to="${G.n-G.d}" data-suf="일">${G.n-G.d}일</b></div></div>
+   <p class="gos">${goneTxt(mon[1]+1+'월',G,Math.round(G.p*100))}</p>
+   <p class="sub" style="margin:4px 0 0;text-align:center">달성률 ${Math.round(mp*100)}% · 체크 ${totDone} / ${totAll} · 전부 해낸 날 ${act.filter(k=>doneN(k)===nAct(k)).length}일 · +${ks.reduce((a,k)=>a+dayXP(k),0)} XP</p></div>
   <div class="p s-ov"><h2><span>한눈에 보기</span><span class="sub">날짜별 완료 개수</span></h2><div class="scroll" id="ovs">${ov}</div></div>
   <div class="p s-top"><h2><span>잘 지킨 습관</span><span class="sub">체크한 날</span></h2><div class="top6">${top.map((s,i)=>`<div style="--k:${i}"><i>${i+1}</i><span>${esc(dn(s.h))}</span><b>${s.c}</b></div>`).join('')}</div></div>
   <div class="p s-grid"><h2><span>매일 할 일</span><span class="sub">칸을 눌러 수정</span></h2><div class="scroll" id="gs">${grid}</div></div>
@@ -2808,15 +2823,14 @@ function rYear(){
     return{m,n:mk.length,p:mk.length?Math.round(mk.reduce((a,k)=>a+rate(k),0)/mk.length*100):null,s:sl.length?(sl.reduce((a,b)=>a+b,0)/sl.length).toFixed(1):null}});
   const cm=new Date().getFullYear()===yr?new Date().getMonth():-1;
   const hs=habits.map(h=>{const st=hStart(h),r=rec.filter(k=>k>=st),c=r.filter(k=>getDay(k).done.includes(h.id)).length;return{h,c,st,p:r.length?Math.round(c/r.length*100):0}}).sort((a,b)=>b.c-a.c);
+  const G=gone(new Date(yr,0,1),new Date(yr+1,0,1)),gp=G.d<1?'0':G.d>=G.n?'100':Math.min(99.9,G.p*100).toFixed(1);G.now=ks.includes(tk);
   const mc=MOODS.map((_,i)=>rec.filter(k=>getDay(k).mood===i).length),mmax=Math.max(1,...mc);
   return `<div class="w wide"><div class="mh"><b><span class="n">${yr}</span>년 <small class="gj">${'갑을병정무기경신임계'[(yr+6)%10]+'자축인묘진사오미신유술해'[(yr+8)%12]}년</small></b><div class="nav"><button data-act="yp" aria-label="이전 해">‹</button><button data-act="yn" aria-label="다음 해">›</button></div></div>
   <div class="dash yr">
-  <div class="p full"><div class="yb">
-   <div><span class="n" data-to="${avg}" data-suf="%">${avg}%</span><small>평균 달성률</small></div>
-   <div><span class="n" data-to="${rec.length}" data-suf="">${rec.length}</span><small>기록한 날</small></div>
-   <div><span class="n" data-to="${perfect}" data-suf="">${perfect}</span><small>전부 해낸 날</small></div>
-   <div><span class="n" data-to="${best}" data-suf="일">${best}일</span><small>최장 연속 기록</small></div></div>
-   <p class="sub" style="margin:8px 0 0">기록한 날 기준</p></div>
+  <div class="p full"><div class="yg">
+   <div><small>${yr}년 진행률</small><b>${gp}%</b><i><u style="width:${G.p*100}%;min-width:${G.d>0?2:0}px"></u></i><p>${G.d>=G.n?(G.now?'올해의 마지막 날이에요':'다 지난 해예요'):G.d<1?'아직 시작 전이에요':`${G.d}일 지남 · ${G.n-G.d}일 남음`}</p></div>
+   <div><small>평균 달성률</small><b data-to="${avg}" data-suf="%">${avg}%</b><i><u style="width:${avg}%"></u></i><p>기록한 날 기준</p></div></div>
+   <div class="ysm"><div>기록한 날<b>${rec.length}일</b></div><div>전부 해낸 날<b>${perfect}일</b></div><div>최장 연속<b>${best}일</b></div></div></div>
   <div class="p full"><h2><span>1년 기록</span></h2>
    <div class="cal12">${[...Array(12)].map((_,m)=>{
      const first=new Date(yr,m,1),nd=new Date(yr,m+1,0).getDate(),o=(first.getDay()+6)%7;

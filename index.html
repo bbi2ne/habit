@@ -1812,6 +1812,10 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 .stg0{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute);line-height:1.6}
 .stok{display:block;width:100%;height:52px;margin-top:16px;background:var(--acc);color:var(--onacc);font-size:17px}.stdel{display:block;width:100%;height:42px;margin-top:4px;color:var(--mute);font-size:14px}
 @media (min-width:1000px){.s-stu{grid-column:1/-1}}
+/* 저녁 알림 */
+.nfs{margin:12px 0 0;padding-left:22px;font-size:14px;line-height:1.8;color:var(--mute)}.nfs b{color:var(--ink);font-weight:400}
+.nfb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}.nfb button{height:46px;font-size:14px;box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--pan) 72%,transparent)}.nfb button:active{background:var(--s1)}
+.nfm{margin:10px 0 0;font-size:13px;line-height:1.6}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -2707,6 +2711,39 @@ function ddTxt(n){return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)}
 function ddRow(){const n=ddLeft();if(n==null)return idn?`<p class="idn">${esc(idn)}</p>`:'';
   return `<div class="ddrow">${idn?`<p class="idn">${esc(idn)}</p>`:'<span></span>'}<button type="button" class="ddb${n===0?' on':n<0?' past':''}" data-act="ddgo">${dd.n?`<span>${esc(dd.n)}</span>`:''}<b class="n">${ddTxt(n)}</b></button></div>`}
 function goalRow(){const g=goals.filter(Boolean);return g.length?`<button type="button" class="gls" data-act="glgo" aria-label="목표 고치기">${g.map(t=>{const i=t.indexOf(' ');return `<span><b>${esc(i<0?t:t.slice(0,i))}</b>${i<0?'':`<small>${esc(t.slice(i+1))}</small>`}</span>`}).join('')}</button>`:''}
+/* 저녁 알림: GitHub가 밤마다 신호를 보내면 서비스 워커(sw.js)가 남은 습관을 보고 알린다.
+   신호를 보내는 데 필요한 것(기기 주소와 이 기기가 만든 열쇠)만 코드로 묶어 GitHub 비밀 칸에 넣는다 */
+const B64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ntfGet=()=>{try{return JSON.parse(localStorage.getItem('trk1push')||'null')}catch(e){return null}};
+let ntfMsg='';
+const ntfIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+function ntfHTML(){
+  const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,c=ntfGet(),on=can&&c&&Notification.permission==='granted';
+  const msg=ntfMsg?`<p class="note nfm" role="status">${esc(ntfMsg)}</p>`:'';
+  if(!can)return`<p class="note nfm">${ntfIOS()?'아이폰과 아이패드는 홈 화면에 추가한 앱에서 열어야 알림을 켤 수 있어요. 공유 버튼 › 홈 화면에 추가':'이 브라우저는 알림을 못 받아요. 크롬에서 열어 주세요'}</p>`;
+  if(!on)return`<button type="button" class="tg" data-act="nf" data-v="on" aria-pressed="false"><span>남은 습관이 있으면 밤 10시쯤 알림</span><i><b></b></i><em>끔</em></button>${Notification.permission==='denied'?'<p class="note nfm">알림이 막혀 있어요. 폰 설정에서 이 앱의 알림을 허용해 주세요</p>':''}${msg}`;
+  return`<button type="button" class="tg" data-act="nf" data-v="off" aria-pressed="true"><span>남은 습관이 있으면 밤 10시쯤 알림</span><i><b></b></i><em>켬</em></button>
+  ${c.ok?'':`<ol class="nfs"><li>아래 <b>코드 복사</b>를 눌러요</li><li><b>GitHub 열기</b>를 누르고 로그인해요</li><li>Name에 <b>NOTIFY</b>, Secret에 복사한 코드를 붙여넣고 <b>Add secret</b>을 눌러요</li></ol>`}
+  <div class="nfb"><button type="button" data-act="nf" data-v="copy">코드 복사</button><button type="button" data-act="nf" data-v="git">GitHub 열기</button><button type="button" data-act="nf" data-v="test">시험 알림</button></div>
+  ${c.ok?'':'<button type="button" class="plain" data-act="nf" data-v="ok">다 넣었어요</button>'}${msg}`;
+}
+async function ntfAct(v,b){
+  const show=m=>{ntfMsg=m||'';const e=$('ntf');if(e)e.innerHTML=ntfHTML()};sfx('tap');
+  try{
+    if(v==='on'){
+      if(await Notification.requestPermission()!=='granted'){show('알림을 허용해야 켤 수 있어요');return}
+      const r=await navigator.serviceWorker.ready,old=await r.pushManager.getSubscription();if(old)await old.unsubscribe();
+      const K=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),raw=await crypto.subtle.exportKey('raw',K.publicKey),j=await crypto.subtle.exportKey('jwk',K.privateKey);
+      const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+      localStorage.setItem('trk1push',JSON.stringify({code:B64(new TextEncoder().encode(JSON.stringify({e:sub.endpoint,p:B64(raw),d:j.d})))}));show();
+    }else if(v==='off'){
+      const s=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(s)await s.unsubscribe();localStorage.removeItem('trk1push');show('알림을 껐어요');
+    }else if(v==='copy'){await navigator.clipboard.writeText(ntfGet().code);show('복사했어요. GitHub에만 붙여넣고 다른 데는 올리지 마세요')}
+    else if(v==='git')window.open('https://github.com/bbi2ne/habit/settings/secrets/actions/new','_blank','noopener');
+    else if(v==='test'){(await navigator.serviceWorker.ready).active.postMessage('test');show('몇 초 안에 알림이 와요')}
+    else if(v==='ok'){localStorage.setItem('trk1push',JSON.stringify({...ntfGet(),ok:true}));show('끝났어요. 이제 밤마다 알려 드릴게요')}
+  }catch(e){show(v==='copy'?'복사가 안 됐어요. 다시 눌러 주세요':'알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요')}
+}
 /* 공부 시간: 분 단위로 하루 기록(st)에 저장. 이름에 '공부'와 'N시간'이 있는 습관은 목표를 넘기면 체크한다 */
 const stTxt=m=>m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'');
 const stGoal=h=>{if(h.q||!/공부/.test(h.name))return 0;const m=h.name.match(/(\d+(?:\.\d+)?)\s*시간(\s*반)?/);return m?Math.round(+m[1]*60+(m[2]?30:0)):0};
@@ -2946,6 +2983,8 @@ function rEdit(){
   <p class="lbl" style="margin-top:28px"><span>애니메이션 줄이기</span></p>
   <button class="tg" data-act="calm" aria-pressed="${calmOn}"><span>움직임 끄기</span><i><b></b></i><em>${calmOn?'켬':'끔'}</em></button>
   ${new Date().getMonth()===0?'<button class="plain" data-act="ny">새해 인사 다시 보기</button>':''}
+  <p class="lbl" style="margin-top:28px"><span>저녁 알림</span></p>
+  <div id="ntf">${ntfHTML()}</div>
   <p class="lbl" style="margin-top:28px"><span>화면</span></p>
   <button class="tg" data-act="night" aria-pressed="${NIGHT}"><span>밤 화면</span><i><b></b></i><em>${NIGHT?'켬':'끔'}</em></button>
   <p class="lbl" style="margin-top:28px"><span>효과음</span></p>
@@ -3104,6 +3143,7 @@ view.addEventListener('click',e=>{
   if(a==='pg'){const g=$('hgp');if(g){sfx('tap');g.scrollTo({left:g.clientWidth*(+b.dataset.i),behavior:RM.matches?'auto':'smooth'})}return}
   if(a==='new'){sfx('tap');openSheet(null);return}
   if(a==='edit'){sfx('tap');openSheet(habits.find(x=>x.id===b.dataset.h));return}
+  if(a==='nf'){ntfAct(b.dataset.v,b);return}
   if(a==='ny'){location.hash='ny';return}
   if(a==='night'){flipNight();render();return}
   if(a==='acc'){applyAcc(b.dataset.c);saveAcc();sfx('theme');view.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));repop(b.querySelector('i'));const ci=$('accin');if(ci){ci.value=acc;ci.nextElementSibling.textContent=acc.toUpperCase()}return}
@@ -3262,6 +3302,6 @@ sync.textContent='이 기기에만 저장';
 })();
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));</script>
 </body>
 </html>

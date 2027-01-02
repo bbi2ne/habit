@@ -1,0 +1,40 @@
+# 매일 밤 휴대폰을 깨운다. 기록을 읽지 않고, 무엇이 남았는지는 휴대폰이 스스로 확인한다.
+name: 저녁 알림
+on:
+  schedule:
+    - cron: '43 12 * * *' # 한국 시간 밤 9시 43분 (몇 분에서 수십 분 늦을 수 있음)
+  workflow_dispatch:
+permissions: {}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 보내기
+        env:
+          A: ${{ secrets.NOTIFY }}
+          B: ${{ secrets.NOTIFY2 }}
+          C: ${{ secrets.NOTIFY3 }}
+        run: |
+          cat > send.mjs <<'JS'
+          import crypto from 'node:crypto';
+          const b = x => Buffer.from(x).toString('base64url');
+          const codes = [process.env.A, process.env.B, process.env.C].map(s => (s || '').replace(/\s/g, '')).filter(Boolean);
+          if (!codes.length) { console.log('아직 알림 코드가 없어요 (NOTIFY)'); process.exit(0); }
+          let bad = 0;
+          for (const [i, c] of codes.entries()) {
+            try {
+              const { e, p, d } = JSON.parse(Buffer.from(c, 'base64url'));
+              const u = new URL(e), raw = Buffer.from(p, 'base64url');
+              const key = crypto.createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: b(raw.subarray(1, 33)), y: b(raw.subarray(33, 65)), d } });
+              const t = b(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' + b(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 3600, sub: 'https://bbi2ne.github.io/habit/' }));
+              const sig = crypto.sign('sha256', Buffer.from(t), { key, dsaEncoding: 'ieee-p1363' });
+              const r = await fetch(e, { method: 'POST', headers: { TTL: '7200', Urgency: 'high', Authorization: `vapid t=${t}.${b(sig)}, k=${p}` } });
+              console.log(`기기 ${i + 1}: ${r.status}`);
+              if (r.status === 404 || r.status === 410) console.log('  알림이 꺼졌어요. 앱에서 다시 켜고 새 코드를 넣어 주세요');
+              if (!r.ok) bad++;
+            } catch { console.log(`기기 ${i + 1}: 코드가 잘못됐어요`); bad++; }
+          }
+          process.exit(bad ? 1 : 0);
+          JS
+          node send.mjs

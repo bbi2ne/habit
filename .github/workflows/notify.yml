@@ -1,17 +1,20 @@
-# 매일 밤 휴대폰을 깨운다. 기록을 읽지 않고, 무엇이 남았는지는 휴대폰이 스스로 확인한다.
-name: 저녁 알림
+# 매일 아침 8시와 밤 10시에 휴대폰을 깨운다. 기록을 읽지 않고, 무엇이 남았는지는 휴대폰이 스스로 확인한다.
+name: 알림
 on:
   schedule:
-    - cron: '43 12 * * *' # 한국 시간 밤 9시 43분 (몇 분에서 수십 분 늦을 수 있음)
+    # GitHub 예약은 자주 늦어서 40분쯤 일찍 시작하고, 정각까지 기다렸다가 보낸다
+    - cron: '19 22 * * *' # 한국 아침 7시 19분 → 8시에 보냄
+    - cron: '19 12 * * *' # 한국 밤 9시 19분 → 10시에 보냄
   workflow_dispatch:
 permissions: {}
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 60
     steps:
       - name: 보내기
         env:
+          WHEN: ${{ github.event.schedule }}
           A: ${{ secrets.NOTIFY }}
           B: ${{ secrets.NOTIFY2 }}
           C: ${{ secrets.NOTIFY3 }}
@@ -21,6 +24,13 @@ jobs:
           const b = x => Buffer.from(x).toString('base64url');
           const codes = [process.env.A, process.env.B, process.env.C].map(s => (s || '').replace(/\s/g, '')).filter(Boolean);
           if (!codes.length) { console.log('아직 알림 코드가 없어요 (NOTIFY)'); process.exit(0); }
+          const H = 3600e3, am = process.env.WHEN === '19 22 * * *', pm = process.env.WHEN === '19 12 * * *';
+          if (am || pm) {
+            const t = new Date(), w = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate(), am ? 23 : 13) - t;
+            if (w > 0 && w < H) await new Promise(r => setTimeout(r, w));
+          }
+          // 폰이 꺼져 있었으면 아침 알림은 낮 2시, 밤 알림은 자정까지만 기다렸다가 버린다
+          const kst = (Date.now() + 9 * H) % (24 * H), ttl = Math.max(60, Math.floor(((kst < 14 * H ? 14 : 24) * H - kst) / 1000));
           let bad = 0;
           for (const [i, c] of codes.entries()) {
             try {
@@ -29,7 +39,7 @@ jobs:
               const key = crypto.createPrivateKey({ format: 'jwk', key: { kty: 'EC', crv: 'P-256', x: b(raw.subarray(1, 33)), y: b(raw.subarray(33, 65)), d } });
               const t = b(JSON.stringify({ typ: 'JWT', alg: 'ES256' })) + '.' + b(JSON.stringify({ aud: u.origin, exp: Math.floor(Date.now() / 1000) + 3600, sub: 'https://bbi2ne.github.io/habit/' }));
               const sig = crypto.sign('sha256', Buffer.from(t), { key, dsaEncoding: 'ieee-p1363' });
-              const r = await fetch(e, { method: 'POST', headers: { TTL: '7200', Urgency: 'high', Authorization: `vapid t=${t}.${b(sig)}, k=${p}` } });
+              const r = await fetch(e, { method: 'POST', headers: { TTL: String(ttl), Urgency: 'high', Authorization: `vapid t=${t}.${b(sig)}, k=${p}` } });
               console.log(`기기 ${i + 1}: ${r.status}`);
               if (r.status === 404 || r.status === 410) console.log('  알림이 꺼졌어요. 앱에서 다시 켜고 새 코드를 넣어 주세요');
               if (!r.ok) bad++;

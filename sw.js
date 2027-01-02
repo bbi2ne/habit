@@ -1,4 +1,4 @@
-// 습관 트래커: 앱 설치와 저녁 알림
+// 습관 트래커: 앱 설치와 아침·밤 알림
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', () => {});
@@ -35,6 +35,17 @@ async function left() {
   const on = h.list.filter(x => !x.q && (!x.start || x.start <= k));
   return { all: on.length, rest: on.filter(x => !mark.has(x.id) && !(x.wl && moved)).map(x => x.hide ? x.al || '비밀 습관' : x.name) };
 }
+/* 아침: 기록할 시간. 새해·새 달·새 주 첫날이면 그 소식을 제목으로. 주는 앱의 월간 화면과 똑같이 월요일부터, 1일이 든 주를 1주로 센다 */
+function morning(d) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, n = d.getDate(), wd = d.getDay();
+  const week = `${m}월 ${Math.ceil((n + (new Date(y, m - 1, 1).getDay() + 6) % 7) / 7)}주`;
+  const go = '기록할 시간이에요', day = `${m}월 ${n}일 ${'일월화수목금토'[wd]}요일`;
+  if (m === 1 && n === 1) return [`${y}년 새해가 밝았어요`, `${day}. 새해 첫 기록을 남겨 보세요`];
+  if (n === 1) return [`${y}년 ${m}월이에요`, `새 달 첫날, ${'일월화수목금토'[wd]}요일. ${go}`];
+  if (wd === 1) return [`${week}예요`, `새 주가 시작됐어요. ${go}`];
+  return [go, day];
+}
+const dawn = () => { const [t, body] = morning(new Date()); return self.registration.showNotification(t, { icon: 'icon3-192.png', badge: 'badge.png', tag: 'morning', renotify: true, lang: 'ko', body, data: {} }) };
 async function ring(test) {
   let s = null; try { s = await left() } catch (e) {}
   const o = { icon: 'icon3-192.png', badge: 'badge.png', tag: 'evening', renotify: true, lang: 'ko', data: {} };
@@ -48,8 +59,8 @@ async function ring(test) {
   const r = s.rest;
   return self.registration.showNotification(`오늘 ${r.length}개 남았어요`, { ...o, body: r.slice(0, 3).join(', ') + (r.length > 3 ? ` 외 ${r.length - 3}개` : '') });
 }
-self.addEventListener('push', e => e.waitUntil(ring(false)));
-self.addEventListener('message', e => { if (e.data === 'test') e.waitUntil(ring(true)) });
+self.addEventListener('push', e => { const h = new Date().getHours(); e.waitUntil(h >= 5 && h < 15 ? dawn() : ring(false)) });
+self.addEventListener('message', e => { if (e.data === 'test') e.waitUntil(dawn().then(() => ring(true))) });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {

@@ -2721,8 +2721,8 @@ function ntfHTML(){
   const can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,c=ntfGet(),on=can&&c&&Notification.permission==='granted';
   const msg=ntfMsg?`<p class="note nfm" role="status">${esc(ntfMsg)}</p>`:'';
   if(!can)return`<p class="note nfm">${ntfIOS()?'아이폰과 아이패드는 홈 화면에 추가한 앱에서 열어야 알림을 켤 수 있어요. 공유 버튼 › 홈 화면에 추가':'이 브라우저는 알림을 못 받아요. 크롬에서 열어 주세요'}</p>`;
-  if(!on)return`<button type="button" class="tg" data-act="nf" data-v="on" aria-pressed="false"><span>남은 습관이 있으면 밤 10시쯤 알림</span><i><b></b></i><em>끔</em></button>${Notification.permission==='denied'?'<p class="note nfm">알림이 막혀 있어요. 폰 설정에서 이 앱의 알림을 허용해 주세요</p>':''}${msg}`;
-  return`<button type="button" class="tg" data-act="nf" data-v="off" aria-pressed="true"><span>남은 습관이 있으면 밤 10시쯤 알림</span><i><b></b></i><em>켬</em></button>
+  if(!on)return`<button type="button" class="tg" data-act="nf" data-v="on" aria-pressed="false"><span>아침 8시, 밤 10시 알림</span><i><b></b></i><em>끔</em></button>${Notification.permission==='denied'?'<p class="note nfm">알림이 막혀 있어요. 폰 설정에서 이 앱의 알림을 허용해 주세요</p>':''}${msg}`;
+  return`<button type="button" class="tg" data-act="nf" data-v="off" aria-pressed="true"><span>아침 8시, 밤 10시 알림</span><i><b></b></i><em>켬</em></button>
   ${c.ok?'':`<ol class="nfs"><li>아래 <b>코드 복사</b>를 눌러요</li><li><b>GitHub 열기</b>를 누르고 로그인해요</li><li>Name에 <b>NOTIFY</b>, Secret에 복사한 코드를 붙여넣고 <b>Add secret</b>을 눌러요</li></ol>`}
   <div class="nfb"><button type="button" data-act="nf" data-v="copy">코드 복사</button><button type="button" data-act="nf" data-v="git">GitHub 열기</button><button type="button" data-act="nf" data-v="test">시험 알림</button></div>
   ${c.ok?'':'<button type="button" class="plain" data-act="nf" data-v="ok">다 넣었어요</button>'}${msg}`;
@@ -2741,7 +2741,7 @@ async function ntfAct(v,b){
     }else if(v==='copy'){await navigator.clipboard.writeText(ntfGet().code);show('복사했어요. GitHub에만 붙여넣고 다른 데는 올리지 마세요')}
     else if(v==='git')window.open('https://github.com/bbi2ne/habit/settings/secrets/actions/new','_blank','noopener');
     else if(v==='test'){(await navigator.serviceWorker.ready).active.postMessage('test');show('몇 초 안에 알림이 와요')}
-    else if(v==='ok'){localStorage.setItem('trk1push',JSON.stringify({...ntfGet(),ok:true}));show('끝났어요. 이제 밤마다 알려 드릴게요')}
+    else if(v==='ok'){localStorage.setItem('trk1push',JSON.stringify({...ntfGet(),ok:true}));show('끝났어요. 이제 아침 8시와 밤 10시에 알려 드릴게요')}
   }catch(e){show(v==='copy'?'복사가 안 됐어요. 다시 눌러 주세요':'알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요')}
 }
 /* 공부 시간: 분 단위로 하루 기록(st)에 저장. 이름에 '공부'와 'N시간'이 있는 습관은 목표를 넘기면 체크한다 */
@@ -2983,7 +2983,7 @@ function rEdit(){
   <p class="lbl" style="margin-top:28px"><span>애니메이션 줄이기</span></p>
   <button class="tg" data-act="calm" aria-pressed="${calmOn}"><span>움직임 끄기</span><i><b></b></i><em>${calmOn?'켬':'끔'}</em></button>
   ${new Date().getMonth()===0?'<button class="plain" data-act="ny">새해 인사 다시 보기</button>':''}
-  <p class="lbl" style="margin-top:28px"><span>저녁 알림</span></p>
+  <p class="lbl" style="margin-top:28px"><span>알림</span></p>
   <div id="ntf">${ntfHTML()}</div>
   <p class="lbl" style="margin-top:28px"><span>화면</span></p>
   <button class="tg" data-act="night" aria-pressed="${NIGHT}"><span>밤 화면</span><i><b></b></i><em>${NIGHT?'켬':'끔'}</em></button>

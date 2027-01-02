@@ -1802,6 +1802,16 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 .ld #ldg{display:flex}.ld #view,.ld .top{visibility:hidden}.wo-on #ldg{display:none}
 #syl{position:fixed;left:0;top:0;height:2px;width:34%;background:var(--acc);z-index:40;display:none;animation:syl 1.2s ease-in-out infinite}@keyframes syl{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 .sy #syl{display:block}.fb-out #syl,.fb-out #ldg{display:none}
+/* 공부 시간 */
+.lg2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;min-width:0}
+.stu{min-width:84px;height:44px;padding:0 12px;font-size:15px;color:var(--mute);white-space:nowrap;background:color-mix(in srgb,var(--pan) 72%,transparent);box-shadow:inset 0 0 0 1px var(--line)}.stu.on{color:var(--ink)}.stu:active{background:var(--s1)}
+.tdx .log .lg2 .memo{grid-column:auto;height:44px;min-width:0}
+@media (max-height:700px) and (max-width:899px){.stu,.tdx .log .lg2 .memo{height:38px}}
+.stc{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;height:64px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}.stc button{font-size:26px}.stc button:active{background:var(--s1)}
+.stc label{display:flex;align-items:baseline;justify-content:center;gap:6px;border-inline:1px solid var(--line);height:64px;overflow:hidden;line-height:62px;color:var(--mute);font-size:15px}.stc input{width:1.5em;height:62px;padding:0;border:0;background:none;color:var(--ink);font:400 32px 'Song Myung',serif;text-align:right;outline:0}.stc input:focus{color:var(--acc)}
+.stg0{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mute);line-height:1.6}
+.stok{display:block;width:100%;height:52px;margin-top:16px;background:var(--acc);color:var(--onacc);font-size:17px}.stdel{display:block;width:100%;height:42px;margin-top:4px;color:var(--mute);font-size:14px}
+@media (min-width:1000px){.s-stu{grid-column:1/-1}}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -1863,6 +1873,7 @@ html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-web
   <div class="dt2"><input type="number" inputmode="numeric" id="shg" min="1" max="31" placeholder="직접 입력 (비우면 매일)" aria-label="한 달 목표 일수"><span>일</span></div></div>
  <p class="shnote" id="shnote"></p>
 </form></div>
+<div class="xpop" id="stpop" role="dialog" aria-modal="true" aria-labelledby="stph"><div class="xpin" id="stin"></div></div>
 <div class="xpop" id="xpop" role="dialog" aria-modal="true" aria-labelledby="xpoph"><div class="xpin" id="xpin"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -2696,6 +2707,33 @@ function ddTxt(n){return n>0?'D-'+n:n===0?'D-DAY':'D+'+(-n)}
 function ddRow(){const n=ddLeft();if(n==null)return idn?`<p class="idn">${esc(idn)}</p>`:'';
   return `<div class="ddrow">${idn?`<p class="idn">${esc(idn)}</p>`:'<span></span>'}<button type="button" class="ddb${n===0?' on':n<0?' past':''}" data-act="ddgo">${dd.n?`<span>${esc(dd.n)}</span>`:''}<b class="n">${ddTxt(n)}</b></button></div>`}
 function goalRow(){const g=goals.filter(Boolean);return g.length?`<button type="button" class="gls" data-act="glgo" aria-label="목표 고치기">${g.map(t=>{const i=t.indexOf(' ');return `<span><b>${esc(i<0?t:t.slice(0,i))}</b>${i<0?'':`<small>${esc(t.slice(i+1))}</small>`}</span>`}).join('')}</button>`:''}
+/* 공부 시간: 분 단위로 하루 기록(st)에 저장. 이름에 '공부'와 'N시간'이 있는 습관은 목표를 넘기면 체크한다 */
+const stTxt=m=>m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'');
+const stGoal=h=>{if(h.q||!/공부/.test(h.name))return 0;const m=h.name.match(/(\d+(?:\.\d+)?)\s*시간(\s*반)?/);return m?Math.round(+m[1]*60+(m[2]?30:0)):0};
+let stK='';
+const stVal=()=>{const c=(id,x)=>Math.max(0,Math.min(x,Math.floor(+$(id).value)||0));return Math.min(1440,c('sth',24)*60+c('stm',59))};
+function stOpen(){
+  stK=cur;const m=getDay(cur).st||0,d=parse(cur),G=actH(cur).filter(stGoal),t=(id,v,n,w,x)=>`<div class="stc"><button type="button" data-s="${id}" data-v="${-w}" aria-label="${n} 줄이기">−</button><label><input id="${id}" inputmode="numeric" maxlength="2" value="${v}" aria-label="${n}"><span>${n}</span></label><button type="button" data-s="${id}" data-v="${w}" aria-label="${n} 늘리기">+</button></div>`;
+  $('stin').innerHTML=`<div class="xph"><h2 id="stph">${cur===todayK()?'오늘':`${d.getMonth()+1}월 ${d.getDate()}일`} 공부 시간</h2><button type="button" data-s="x">닫기</button></div>${t('sth',Math.floor(m/60),'시간',1)}${t('stm',m%60,'분',10)}
+  ${G.length?`<p class="stg0">${G.map(h=>`${stTxt(stGoal(h))} 넘으면 ‘${esc(dn(h))}’ 체크`).join('<br>')}</p>`:''}
+  <button type="button" class="stok" data-s="ok">저장</button>${m?'<button type="button" class="stdel" data-s="del">지우기</button>':''}`;
+  $('stpop').classList.add('show');sfx('tap');
+}
+function stClose(){$('stpop').classList.remove('show')}
+function stSave(m){
+  const k=stK,d={...getDay(k)},was=d.st||0;if(m)d.st=m;else delete d.st;putDay(k,d);stClose();
+  const ch=actH(k).filter(h=>{const g=stGoal(h);if(!g)return false;const st=stOf(k,h.id);return m>=g?st==='':was>=g&&st==='on'||false});
+  if(!ch.length){sfx('tap');safeRender();repop(view.querySelector('.stu'),'bump');return}
+  for(const h of ch){const s1=snapState(k,h.id);if(stOf(k,h.id)==='on')toggle(k,h.id,'tap');else{sfx('check');toggle(k,h.id,'tap')}render();const el=view.querySelector(`.h[data-h="${CSS.escape(h.id)}"]`);if(el)afterToggle(k,h.id,el,s1)}
+}
+$('stpop').addEventListener('click',e=>{
+  if(e.target===$('stpop')){stClose();return}
+  const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
+  if(a==='x'){sfx('tap');stClose()}else if(a==='ok')stSave(stVal());else if(a==='del')stSave(0);
+  else{sfx('tap');const m=Math.max(0,Math.min(1440,stVal()+ +b.dataset.v*(a==='sth'?60:1)));$('sth').value=Math.floor(m/60);$('stm').value=m%60}
+});
+$('stpop').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select()});
+$('stpop').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();stSave(stVal())}else if(e.key==='Escape'){e.stopPropagation();stClose()}});
 function rToday(){
   const d=getDay(cur),dt=parse(cur),isT=cur===todayK();
   const A=actH(cur),done=doneN(cur),pct=A.length?Math.round(done/A.length*100):0;
@@ -2721,7 +2759,7 @@ function rToday(){
    <div class="sleep"><button data-act="sl" data-v="-0.5" aria-label="30분 줄이기">−</button><div><span class="n">${s}</span></div><button data-act="sl" data-v="0.5" aria-label="30분 늘리기">+</button></div>
    <div class="mood">${MOODS.map((m,i)=>`<button class="mb" data-act="md" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div>
    ${window.FB_MODE?'<button type="button" class="tolog">운동 기록<svg viewBox="0 0 9 14" aria-hidden="true"><path d="M1.5 1.5L7 7l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></button>':''}
-   <input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모">
+   <div class="lg2"><button type="button" class="stu${d.st?' on':''}" data-act="stu" aria-label="공부 시간 적기">${d.st?stTxt(d.st):'공부'}</button><input class="memo" id="memo" value="${esc(d.memo||'')}" placeholder="한 줄 메모" aria-label="한 줄 메모"></div>
   </div>
   </div>`;
 }
@@ -2765,6 +2803,7 @@ function rMonth(){
   <div class="p s-grid"><h2><span>매일 할 일</span><span class="sub">칸을 눌러 수정</span></h2><div class="scroll" id="gs">${grid}</div></div>
   <div class="p s-all"><h2><span>목표 대비 진행</span></h2><table class="all"><tr><th>항목</th><th>완료</th><th>남음</th><th>%</th><th></th></tr>
    ${stat.map(s=>`<tr><td class="nm">${esc(dn(s.h))}</td><td>${s.c}</td><td class="lf">${s.l}</td><td>${s.p}%</td><td class="bb"><i><b class="${s.p>=100?'full':''}" style="width:${s.p}%"></b></i></td></tr>`).join('')}</table></div>
+  ${(()=>{const a=ks.map(k=>days[k]&&days[k].st||0).filter(Boolean),t=a.reduce((x,y)=>x+y,0);return`<div class="p s-stu"><h2><span>공부</span><span class="sub">${a.length?`합계 ${stTxt(t)} · 하루 평균 ${stTxt(Math.round(t/a.length))}`:'시간'}</span></h2><svg class="chart" id="cst"></svg></div>`})()}
   <div class="s-two two"><div class="p"><h2><span>수면</span><span class="sub">시간</span></h2><svg class="chart" id="cs"></svg></div>
   <div class="p"><h2><span>기분</span><span class="seg">${[['day','날짜'],['sleep','수면'],['rate','달성률']].map(([v,l])=>`<button data-act="mx" data-v="${v}" aria-pressed="${moodX===v}">${l}</button>`).join('')}</span></h2><svg class="chart" id="cm"></svg><p class="sub" style="margin:8px 0 0">진할수록 달성률 높음</p></div></div>
   </div></div>`;
@@ -2800,6 +2839,7 @@ function drawCharts(){
   if(tab!=='month')return;
   const I=monthInfo(),now=endToday();
   line($('cr'),I.ks.map(k=>parse(k)<=now&&nAct(k)?Math.round(rate(k)*100):null),0,100,[[0,'0%'],[50,'50%'],[100,'100%']],true);
+  {const v=I.ks.map(k=>days[k]&&days[k].st?days[k].st/60:null),x=Math.max(4,Math.ceil(Math.max(0,...v)/4)*4);line($('cst'),v,0,x,[0,1,2,3,4].map(i=>[x/4*i,String(x/4*i)]))}
   line($('cs'),I.ks.map(k=>days[k]?.sleep??null),0,12,[[0,'0'],[4,'4'],[8,'8'],[12,'12']]);
   scatter($('cm'),I.ks);
 }
@@ -2840,7 +2880,7 @@ function rYear(){
   const now=endToday(),tk=todayK();
   const ks=[];for(let d=new Date(yr,0,1);d.getFullYear()===yr;d.setDate(d.getDate()+1))ks.push(key(d));
   const past=ks.filter(k=>parse(k)<=now);
-  const has=k=>{const d=(days[k]||WK[k])?getDay(k):null;return!!d&&nAct(k)>0&&(d.done.length>0||d.sleep!=null||d.mood!=null||!!d.memo)};
+  const has=k=>{const d=(days[k]||WK[k])?getDay(k):null;return!!d&&nAct(k)>0&&(d.done.length>0||d.sleep!=null||d.mood!=null||d.st>0||!!d.memo)};
   const rec=past.filter(has);
   const avg=rec.length?Math.round(rec.reduce((a,k)=>a+rate(k),0)/rec.length*100):0;
   const perfect=rec.filter(k=>doneN(k)===nAct(k)).length;
@@ -3049,6 +3089,7 @@ view.addEventListener('click',e=>{
     if(tapQ[id]){if(now-tapQ[id].at<90)return;clearTimeout(tapQ[id].t);delete tapQ[id];doAct(a,b,'x');return}
     tapQ[id]={at:now,t:setTimeout(()=>{delete tapQ[id];doAct(a,b,'tap')},260)};
     return}
+  if(a==='stu'){stOpen();return}
   if(a==='sl'){sfx('tap');const x0=totalXP();const d={...getDay(cur)};d.sleep=d.sleep==null?7:Math.min(14,Math.max(0,d.sleep+ +b.dataset.v));putDay(cur,d);render();repop(view.querySelector('.sleep .n'),'bump');const dx=totalXP()-x0;if(dx){floatXP(view.querySelector('.sleep div'),dx);updXP()}return}
   if(a==='md'){sfx('tap');const x0=totalXP();const d={...getDay(cur)},v=+b.dataset.v;d.mood=d.mood===v?null:v;putDay(cur,d);render();const mb=view.querySelector(`.mood button[data-v="${v}"]`);repop(mb);const dx=totalXP()-x0;if(dx){floatXP(mb,dx);updXP()}return}
   if(a==='mx'){sfx('tap');moodX=b.dataset.v;view.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));animCharts=!RM.matches;drawCharts();setTimeout(()=>animCharts=false,1500);return}
@@ -3074,7 +3115,7 @@ view.addEventListener('click',e=>{
     o.habits.forEach(x=>{if(!x||!x.id||!x.name)return;const h={id:String(x.id),name:String(x.name).slice(0,24)};
       if(typeof x.goal==='number')h.goal=x.goal;if(typeof x.start==='string'&&ok.test(x.start))h.start=x.start;if(typeof x.plan==='string'&&x.plan)h.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)h.mini=x.mini.slice(0,30);if(x.wl===true)h.wl=true;if(x.q===true)h.q=true;if(x.hide===true)h.hide=true;if(typeof x.al==='string'&&x.al)h.al=x.al.slice(0,16);
       const i=habits.findIndex(y=>y.id===h.id);if(i<0)habits.push(h);else habits[i]=h;nh++});
-    for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')};
+    for(const k in o.days){if(!ok.test(k))continue;const v=o.days[k]||{};const d={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,st:typeof v.st==='number'?Math.max(0,Math.min(1440,Math.round(v.st))):undefined,memo:String(v.memo||'')};
       if(!(fs&&k<fs)&&(!days[k]||(d.t||0)>=(days[k].t||0))){days[k]=d;nd++;if(db)db.doc(base+'/d-'+k).set(d).catch(()=>{})}}
     frC=undefined;calcV++;cache();putHabits();render(true);updXP();sfx('theme');toast(`습관 ${nh} · 기록 ${nd}일`,2000);return}
   if(a==='fsnew'){if(fs===todayK())return;if(!b.dataset.ok){b.dataset.ok='1';b.textContent='한 번 더 누르면 오늘부터';sfx('tap');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='오늘부터 다시 세기'}},2500);return}
@@ -3206,7 +3247,7 @@ sync.textContent='이 기기에만 저장';
         if(sid==='habits'){if(Array.isArray(v.list)){habits=v.list.map(x=>{const o={id:String(x.id),name:String(x.name)};if(typeof x.goal==='number')o.goal=x.goal;if(typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(typeof x.plan==='string'&&x.plan)o.plan=x.plan.slice(0,40);if(typeof x.mini==='string'&&x.mini)o.mini=x.mini.slice(0,30);if(x.wl===true)o.wl=true;if(x.q===true)o.q=true;if(x.hide===true)o.hide=true;if(typeof x.al==='string'&&x.al)o.al=x.al.slice(0,16);return o});habitsKnown=true}}
         else if(sid==='rpg'){if(typeof v.sw==='number'&&(+v.t||0)>=(RPG.t||0)&&!forging){RPG={sw:Math.max(0,Math.min(MAXSW,v.sw|0)),best:+v.best||0,spent:+v.spent||0,sold:+v.sold||0,log:Array.isArray(v.log)?v.log.slice(0,20):[],inv:cleanInv(v.inv),prot:Math.max(0,+v.prot|0),useProt:v.useProt!==false,eco:+v.eco||0,dg:Math.max(0,+v.dg||0),bestF:Math.max(0,+v.bestF|0),scroll:Math.max(0,+v.scroll|0),useScroll:v.useScroll!==false,dun:v.dun&&typeof v.dun.d==='string'?{d:v.dun.d,u:+v.dun.u|0}:null,t:+v.t||0};try{localStorage.setItem('trk1rpg',JSON.stringify(RPG))}catch(e){}}}
         else if(sid==='settings'){{const r=okRank(v.rank);if(r&&(!rank||v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs||r.t>rank.t||r.t===rank.t&&(r.q&&!rank.q||r.f&&r.f>(rank.f||'')))){rank=r;try{localStorage.setItem('trk1rk',JSON.stringify(rank))}catch(_){}}}if(v.ob===true)obDone=true;if(v.fsd===true&&typeof v.fs==='string'&&v.fs!==fs){const was=fs;fs=v.fs;try{localStorage.setItem('trk1fs',fs);localStorage.setItem('trk1fsd','1')}catch(_){}if(!fs&&was){location.reload();return}fsCut();frC=undefined;calcV++}if(typeof v.acc==='string')applyAcc(v.acc);if(typeof v.idn==='string'&&!(document.activeElement&&document.activeElement.id==='idn'))idn=v.idn.slice(0,40);if(Array.isArray(v.goals)&&!(document.activeElement&&document.activeElement.dataset.gl)){goals=goalsOf(v.goals);try{localStorage.setItem('trk1gls',JSON.stringify(goals))}catch(_){}}if(v.dd&&typeof v.dd==='object'&&!(document.activeElement&&/^dd[nd]$/.test(document.activeElement.id))){dd={n:String(v.dd.n||'').slice(0,30),d:/^\d{4}-\d{2}-\d{2}$/.test(v.dd.d||'')?v.dd.d:''};try{localStorage.setItem('trk1dd',JSON.stringify(dd))}catch(_){}}}
-        else if(sid.startsWith('d-')){const k=sid.slice(2);if(!(fs&&k<fs)&&!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,memo:String(v.memo||'')}}
+        else if(sid.startsWith('d-')){const k=sid.slice(2);if(!(fs&&k<fs)&&!pending.has(k)&&!(Date.now()-(lastLocal[k]||0)<5000)&&!((days[k]&&days[k].t||0)>(+v.t||0)))days[k]={t:+v.t||0,done:Array.isArray(v.done)?v.done.map(String):[],x:Array.isArray(v.x)?v.x.map(String):[],sp:Array.isArray(v.sp)?v.sp.map(String):[],gb:v.gb&&typeof v.gb==='object'?Object.fromEntries(Object.entries(v.gb).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,u:v.u&&typeof v.u==='object'?Object.fromEntries(Object.entries(v.u).map(([a,b])=>[String(a),Math.max(0,b|0)])):undefined,sleep:typeof v.sleep==='number'?v.sleep:null,mood:typeof v.mood==='number'?v.mood:null,st:typeof v.st==='number'?Math.max(0,Math.min(1440,Math.round(v.st))):undefined,memo:String(v.memo||'')}}
       });
       frC=undefined;calcV++;cache();
       if(fresh){fixStarts(true);maybeOnboard();ecoReset();}

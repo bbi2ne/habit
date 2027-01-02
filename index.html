@@ -1816,6 +1816,19 @@ body::before{content:"";position:fixed;inset:auto 0 0;height:min(56vh,420px);bac
 .nfs{margin:12px 0 0;padding-left:22px;font-size:14px;line-height:1.8;color:var(--mute)}.nfs b{color:var(--ink);font-weight:400}
 .nfb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:10px}.nfb button{height:46px;font-size:14px;box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--pan) 72%,transparent)}.nfb button:active{background:var(--s1)}
 .nfm{margin:10px 0 0;font-size:13px;line-height:1.6}
+/* 새 주·새 달 첫 화면 */
+.pdb{display:flex;flex-wrap:wrap;gap:0 8px}
+#pd{position:fixed;inset:0;margin:0!important;padding:0!important;max-width:none!important;z-index:290;overflow:hidden;background:#12110d;color:#f6ead0;font-family:'Song Myung',serif;text-align:center;opacity:0;transition:opacity .5s;touch-action:none}
+#pd.in{opacity:1}#pd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 76%;transform:scale(1.1);transform-origin:50% 80%;transition:transform 7s cubic-bezier(.16,.8,.3,1)}#pd.in img{transform:none}
+#pd .tx{position:absolute;left:20px;right:20px;top:calc(env(safe-area-inset-top) + 9vh);text-shadow:0 2px 16px rgba(0,0,0,.55)}
+#pd .tx>*{margin:0;opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}#pd.in .tx>*{opacity:1;transform:none}
+#pd.in .tx>:nth-child(1){transition-delay:.35s}#pd.in .tx>:nth-child(2){transition-delay:.55s}#pd.in .tx>:nth-child(3){transition-delay:.95s}#pd.in .tx>:nth-child(4){transition-delay:1.25s}
+#pd small{display:block;font-size:17px;color:#e0c48c}#pd h1{font-size:clamp(52px,17vw,84px);font-weight:400;line-height:1.2;letter-spacing:.02em}#pd .l{font-size:21px;line-height:1.5}#pd .r{margin-top:14px;font-size:16px;line-height:1.6;color:#e0c48c}
+#pd button{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 34px);width:min(300px,78vw);height:54px;margin-left:calc(min(300px,78vw)/-2);font:inherit;font-size:19px;color:#2a1a10;background:#f3dfb0;outline:1px solid #f3dfb0;outline-offset:4px;opacity:0;pointer-events:none;transition:opacity .5s}#pd.ok button{opacity:1;pointer-events:auto}
+@media (min-aspect-ratio:1/1){#pd img{object-position:30% 90%}#pd .tx{left:54%;right:4%;top:12vh}#pd h1{font-size:clamp(44px,min(8vw,16vh),104px)}#pd button{left:75%}}
+@media (max-height:690px) and (max-aspect-ratio:1/1){#pd .tx{top:calc(env(safe-area-inset-top) + 4vh)}#pd .r{margin-top:6px}}
+@media (max-height:420px){#pd .tx{top:6vh}#pd .r{margin-top:4px}#pd button{bottom:18px;height:46px}}
+@media (prefers-reduced-motion:reduce){#pd,#pd *{transition:none!important}}
 /* 스크롤 막대 숨김 */
 html{scrollbar-width:none}*{scrollbar-width:none;-ms-overflow-style:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 #wo{display:none;flex:1;min-height:0;overflow-x:hidden;overflow-y:auto}
@@ -2983,6 +2996,7 @@ function rEdit(){
   <p class="lbl" style="margin-top:28px"><span>애니메이션 줄이기</span></p>
   <button class="tg" data-act="calm" aria-pressed="${calmOn}"><span>움직임 끄기</span><i><b></b></i><em>${calmOn?'켬':'끔'}</em></button>
   ${new Date().getMonth()===0?'<button class="plain" data-act="ny">새해 인사 다시 보기</button>':''}
+  <div class="pdb"><button type="button" class="plain" data-act="pd" data-v="week">새 주 화면 보기</button><button type="button" class="plain" data-act="pd" data-v="month">새 달 화면 보기</button></div>
   <p class="lbl" style="margin-top:28px"><span>알림</span></p>
   <div id="ntf">${ntfHTML()}</div>
   <p class="lbl" style="margin-top:28px"><span>화면</span></p>
@@ -3145,6 +3159,7 @@ view.addEventListener('click',e=>{
   if(a==='edit'){sfx('tap');openSheet(habits.find(x=>x.id===b.dataset.h));return}
   if(a==='nf'){ntfAct(b.dataset.v,b);return}
   if(a==='ny'){location.hash='ny';return}
+  if(a==='pd'){pdShow(b.dataset.v);return}
   if(a==='night'){flipNight();render();return}
   if(a==='acc'){applyAcc(b.dataset.c);saveAcc();sfx('theme');view.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));repop(b.querySelector('i'));const ci=$('accin');if(ci){ci.value=acc;ci.nextElementSibling.textContent=acc.toUpperCase()}return}
   if(a==='logout'){if(window.fbLogout)window.fbLogout();return}
@@ -3190,10 +3205,41 @@ view.classList.add('boot');setTimeout(()=>view.classList.remove('boot'),300);
 /* 새 출발 효과: 월요일·1일·오랜만에 온 날, 하루 한 번 */
 setTimeout(()=>{try{const t=todayK(),dd=new Date();if(localStorage.getItem('trk1fs')===t||!habits.length)return;
   let gap=0;for(let i=1;i<=7;i++){const k=key(new Date(dd.getFullYear(),dd.getMonth(),dd.getDate()-i));if(days[k]&&days[k].done&&days[k].done.length)break;gap++}
-  const m=dd.getDate()===1?'새 달 시작':dd.getDay()===1?'새 주 시작':gap>=3&&firstRecK()?'오늘 하나만 해도 충분':'';
+  const m=dd.getDate()===1||dd.getDay()===1?'':gap>=3&&firstRecK()?'오늘 하나만 해도 충분':'';
   if(m){localStorage.setItem('trk1fs',t);toast(m,4200)}}catch(e){}},1400);
 sync.textContent='이 기기에만 저장';
 
+
+/* ---------- 새 주·새 달 첫 화면: 그 주(월요일부터)나 그 달에 처음 열 때 한 번. 1월 1일은 새해 인사가 대신한다 ---------- */
+let pdEl=null;
+const pdNow=()=>{const d=new Date(),y=d.getFullYear(),m=d.getMonth(),w=new Date(y,m,d.getDate()-(d.getDay()+6)%7);return{d,y,m,w,wk:key(w),mk:y+'-'+pad(m+1)}};
+function pdShow(kind,done){
+  if(pdEl)return;const{y,m,w}=pdNow(),im=new Image();
+  im.onload=()=>{
+    if(pdEl)return;const mo=kind==='month',we=new Date(w);we.setDate(we.getDate()+6);
+    /* 지난주, 지난달 성적 */
+    const a=mo?new Date(y,m-1,1):new Date(w.getFullYear(),w.getMonth(),w.getDate()-7),b=mo?new Date(y,m,1):w,f=firstRecK(),ks=[];
+    for(const x=new Date(a);x<b;x.setDate(x.getDate()+1)){const k=key(x);if(f&&k>=f&&nAct(k))ks.push(k)}
+    const pc=ks.length?Math.round(ks.reduce((q,k)=>q+rate(k),0)/ks.length*100):0,full=ks.filter(k=>doneN(k)===nAct(k)).length,o=w.getDate(),off=(new Date(w.getFullYear(),w.getMonth(),1).getDay()+6)%7;
+    const e=pdEl=document.createElement('section');e.id='pd';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',mo?'새 달':'새 주');
+    e.innerHTML=`<img src="${im.src}" alt=""><div class="tx"><small>${mo?y+'년':`${w.getMonth()+1}월 ${o}일부터 ${we.getMonth()+1}월 ${we.getDate()}일까지`}</small><h1>${mo?`${m+1}월`:`${w.getMonth()+1}월 ${Math.ceil((o+off)/7)}주`}</h1><p class="l">${mo?'새 달이 떴소':'새 주가 밝았소'}</p>${ks.length?`<p class="r">${mo?'지난달':'지난주'} 평균 ${pc}%${full?`, 다 해낸 날 ${full}일`:''}<br>${pc>=80?'장하도다. 이 기세로 가십시다':pc>=50?'이번엔 한 걸음만 더 가십시다':'지난 일은 잊고 새로 시작하십시다'}</p>`:''}</div><button type="button">시작하기</button>`;
+    document.body.appendChild(e);if(done)done();void e.offsetWidth;e.classList.add('in');
+    const bt=e.querySelector('button');setTimeout(()=>{e.classList.add('ok');bt.focus({preventScroll:true})},RM.matches?0:1700);
+    bt.onclick=()=>{sfx('stamp');e.classList.remove('in');bt.disabled=true;setTimeout(()=>{e.remove();pdEl=null},RM.matches?0:480)};
+  };
+  im.src=`pd-${kind}-${innerWidth>innerHeight?'l':'p'}.jpg`;
+}
+function pdCheck(){
+  const H=document.documentElement.classList;
+  if(pdEl||document.hidden||H.contains('ld')||H.contains('sy')||H.contains('fb-out')||$('fblogin')?.offsetHeight||document.querySelector('#ny.on')||!habits.length)return false;
+  const{d,wk,mk,m}=pdNow();let s=null;try{s=JSON.parse(localStorage.getItem('trk1pd')||'null')}catch(e){}
+  const save=()=>{try{localStorage.setItem('trk1pd',JSON.stringify({w:wk,m:mk}))}catch(e){}};
+  const nm=s?s.m!==mk:d.getDate()===1,nw=s?s.w!==wk:d.getDay()===1;
+  if(nm&&m>0)pdShow('month',save);else if(nw&&!(m===0&&d.getDate()===1))pdShow('week',save);else if(!s||nm||nw)save();
+  return true;
+}
+{let n=0;const t=setInterval(()=>{if(pdCheck()||++n>60)clearInterval(t)},400)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pdCheck,500)});
 
 /* ---------- 새해 인사: 12월 31일 마지막 10초부터 세고, 1월 1~3일에 처음 열 때 한 번 ---------- */
 (()=>{
